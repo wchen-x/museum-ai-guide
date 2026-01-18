@@ -1,0 +1,8 @@
+azure_api_type: azure
+azure_api_base: 
+azure_api_version: 2025-04-01-preview
+azure_api_key: 
+azure_model_map:
+    fast_llm_model_deployment_id: gpt-3.5-turbo
+    smart_llm_model_deployment_id: gpt-4o
+    embedding_model_deployment_id: embedding

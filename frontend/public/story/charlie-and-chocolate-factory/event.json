@@ -1,0 +1,27 @@
+{
+  "current index": 0,
+  "total events": 1,
+  "event": [
+    {
+      "event": "Introduction of the Bucket family",
+      "character": ["Charlie Bucket", "Grandpa Joe", "Mrs Bucket", "Mr Bucket", "Grandma Josephine", "Grandpa George", "Grandma Georgina"],
+      "location": "Bucket family's wooden house",
+      "description": "The whole Bucket family lives together in a small wooden house on the edge of a great town.",
+      "conversation": [
+        {"speaker": "Grandpa Joe", "content": "Charlie, let me tell you about Willy Wonka's Chocolate Factory."},
+        {"speaker": "Charlie Bucket", "content": "Really? What's it like?"}
+      ],
+      "loclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/environment/Small-wooden-house.png?raw=true",
+      "charinfo": {
+        "Charlie Bucket": {"piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Charlie-Bucket.png?raw=true"},
+        "Grandpa Joe": {"piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Grandpa-Joe.png?raw=true"},
+        "Mrs Bucket": {"piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Mrs-Bucket.png?raw=true"},
+        "Mr Bucket": {"piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Mr-Bucket.png?raw=true"},
+        "Grandma Josephine": {"piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Grandma-Josephine.png?raw=true"},
+        "Grandpa George": {"piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Grandpa-George.png?raw=true"},
+        "Grandma Georgina": {"piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Grandma-Georgina.png?raw=true"}
+      },
+      "voicelink": []
+    }
+  ]
+}

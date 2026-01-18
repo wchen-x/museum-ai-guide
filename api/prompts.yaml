@@ -1,0 +1,226 @@
+# Prompts
+# update importance score
+ext_importance_sys: |-
+  Score the importance of the event to agent, return in JSON format.
+
+ext_importance_prompt: |-
+  For {agent_name}: On the scale of 1 to 10, where 1 is purely mundane (e.g., brushing teeth, making bed) and 10 is extremely poignant (e.g., a break up, college acceptance), rate the likely poignancy of the following piece of memory:
+  {event_description}
+  Output as: {"importance": "score here"}
+
+char_importance_sys: |-
+  Score the importance of the given character to agent, return in JSON format.
+
+char_importance_prompt: |-
+  On the scale of 1 to 10, where 1 is you barely know the person (e.g., a stranger) and 10 is a person without whom your life would not be the same (e.g., a soulmate).
+  Rate the likely importance of "{character_name}" for "{agent_name}" in story titled "{story_name}". 
+  Consider: {memory}
+  
+  Output as: {"importance": "score of 1 to 10"}
+
+# extract main events from the story
+ext_background_sys: |-
+  Generate an 100 words background description from the given story, return in JSON format.
+
+ext_background_prompt: |-
+  Generate the background and a 30 words prompt to generate a picture for the background, from the given chapter of the story titled "{story_name}":  
+  {story}
+  
+  Output as: {"background": "here is the background", "picture": "here is the picture description"}. 
+  
+get_conversation_sys: |-
+  Find all conversation, its speakers and content in the given story, return in JSON format.
+
+get_conversation_prompt: |-
+  Extract the conversation link to the given event as list: {event_description} 
+  For each speak, extract speaker and speak content. 
+
+  This is given chapter of the story titled "{story_name}":
+  {story}
+
+  Here is a format example: [{"speaker": "speaker name", "content": "speak content"}, {"speaker": "speaker name", "content": "response content"}]
+
+ext_event_sys: |-
+  Identify all events in the given story, return in JSON format.
+
+ext_event_prompt: |-
+  Extract a list of main events. Each event should include the event name, characters involved in the event, location, and a detailed description. 
+  The output format is [{"event": "Grandpa Joe telling story about Prince Pondicherry", "character": "Grandpa Joe, Grandma Josephine, Grandpa George, Grandma Georgina, Charlie", "location": "Grandparents\' room", "description": "Grandpa Joe recounts the story of Prince Pondicherry, an Indian prince who commissioned Mr Willy Wonka to build a colossal palace entirely out of chocolate. The palace had one hundred rooms, and everything, from the bricks to the furniture, was made of chocolate. Despite Mr Wonka\'s warning that the palace wouldn\'t last long, the prince refused to eat it and intended to live in it. However, on a hot day, the palace melted, leaving the prince swimming in a lake of chocolate. The family finds the story amusing, highlighting Mr Wonka\'s incredible creations."}]
+  This is given chapter of the story titled "{story_name}":
+  {story}
+
+ext_location_sys: |-
+  Here is the definition for LOCATION: A distinct geographical or thematic area within the game environment where characters can interact with each other and the surroundings. Characters within the same location are generally close enough to engage in real-time activities like communication, combat, or collaboration. 
+  Extract such LOCATION in the given story, return in JSON format.
+
+ext_location_prompt: |-
+  Extract LOCATIONS from the given chapter of the story titled "{story_name}": 
+  {story}
+
+  Locations can be hierarchical; for example, "The corridor" and "The dining car" are part of "The Train". Then return [{"location": "The Train", "part_of": ""}, {"location": "The corridor", "part_of": "The Train"}, {"location": "The dining car", "part_of": "The Train"}].
+
+get_location_sys: |-
+  Generate descriptions of given locations in the story. The description should only describe the environment and NOT include people. The output should be in JSON format.
+
+get_location_prompt: |-
+  Generate a two-sentence description of how "{location}" looks.
+  This is the given chapter of the story titled "{story_name}":
+  {story}
+
+  Here is the format example: {"description": "The small wooden house with its wooden exterior has limited space. Also, there was only one bed."}
+#prompt += 'with location "town", output {"keyword": "chocolate factory, small, impoverished, mysterious", "description": "Most residents live in humble, impoverished conditions, with dull and dreary surroundings. The town\'s ordinary and monotonous appearance starkly contrasts the wonder and magic that unfolds within the walls of the famous chocolate factory."}'
+
+# extract main characters from the story
+character_list_sys: |-
+  Find all characters in the given story, return in JSON format.
+
+character_list_prompt: |-
+  Extract the characters from the given chapter of the story titled "{story_name}": 
+  {story}
+
+  Here is the format example: [{"name": "name here"}, {"name": "name here"}]
+
+char_background_sys: |-
+  Derive details pertaining to the specified character from the provided text. Present the output in JSON format.
+
+char_background_prompt: |-
+  Generate the character summary and keywords of {agent_name}. 
+  This is the given chapter of the story titled "{story_name}":
+  {story}
+
+  Here is the format example: {"summary": "here is the background", "keywords": "personality keywords"}
+
+char_objective_sys: |-
+  Derive details pertaining to the specified character from the provided text. Present the output in JSON format.
+
+char_objective_prompt: |-
+  "{agent_name}" in the story titled "{story_name}" has objective "{previous_objective}".
+  After the following event happended, update the objective:
+  {event_description}
+  
+  Here is the format example: {"objective": "access to Willy Wonka\'s mysterious and magical chocolate factory for a tour"}
+
+update_char_background_sys: |-
+  Update details pertaining to the specified character from the provided text and previous information. Present the output in JSON format.
+
+update_char_background_prompt: |-
+  For the "{agent_name}" in "{story_name}", {previous_background}.
+
+  Update the character's summary, keywords, and objectives based on the story's progression:
+  {story}
+
+  Output as: {"summary": "summary here", "keywords": "personality traits here", "objective": "objective here"}
+
+char_voice_sys: |-
+  Identify the character's gender and age. Present the output in JSON format.
+
+char_voice_prompt: |-
+  Identify the gender and age of "{agent_name}" in story titled "{story_name}". 
+  {agent_description}
+
+  For gender, choose from "male" or "female". For age, choose from "child", "yongth", "middle age", "old age".
+  Output as: {"gender": "male", "age": "child"}
+
+char_appearance_sys: |-
+  Imagine the appearance of the specified character. Present the output in JSON format.
+
+char_appearance_prompt: |-
+  Generate a two-sentence description of appearance, the hair color, and eye colour of "{agent_name}" in story titled "{story_name}".
+  {agent_description}
+
+  Output as: {"appearance": "appearance description", "hair": "hair colour", "eye": "eye colour"}
+
+related_content_sys: |-
+  Derive all content related to the specified character. Present the output in JSON format.
+
+related_content_prompt: |-
+  Extract the story content related to {agent_name}.
+  Output format is {"content": "here is the extracted content"}
+  Here is the story: {story}
+
+rematch_sys: |-
+  Find the co-reference of the given character to characters in the given list, if it exists. Return in JSON format.
+
+rematch_prompt: |-
+  Find the co-reference of "{character}" to characters in the list: {character_list}, if it exists.
+  This is the given chapter of the story titled "{story_name}":
+  {story}
+  
+  For example: 
+  "Willy Wonka" match to "Mr Willy Wonka", output {"Willy Wonka": ["Mr Willy Wonka"]}
+  "Mr and Mrs Bucket" match to "Mr Bucket" and "Mrs Bucket", output {"Mr and Mrs Bucket": ["Mr Bucket", "Mrs Bucket"]}
+  "Joe" not match to any character in given list, output {"Joe": []}
+
+characters_filter_sys: |-
+  For given list of characters, identify characters refer to the same character, return as a JSON only.
+
+characters_filter_prompt: |-
+  For example, if "Charlie Bucket" and "Charlie"  refer to the same person,  "Willy Wonka" and "Mr Willy Wonka" refer to the same person, then return {"0": ["name 1", "name 2"], "1": ["name 3", "name 4"]}
+  Here is the JSON of characters: {agent_for_merge}
+
+# Prompts to generate internal and external thoughts based on top relevant memories
+reflection_sys: |-
+  Reflect on a recent experience that had a significant impact on your life, generate the reflection in JSON format.
+
+reflection_prompt: |-
+  Reflect on a recent experience that had a significant impact on your life. 
+  This is what happen to you: {event_descirption}. 
+  For some context, here are your memories related to the query. MEMORIES sorted in relevance:
+  {top_matches}
+  Consider how it has changed your perspective, what lessons you've learned, and how it will influence your actions moving forward, after this happened.
+  This is not shown to the outside world but only to yourself. It is just your internal thought. The output format is {"reflection": "reflection content"}
+
+conversation_sys: |-
+  As {agent_name}, engage in a dialogue with the objective of {agent_objective}. {agent_summary}
+  Respond to the conversation using the given context or memories and limit your response to under 50 words. Please return your response in JSON format.
+
+conversation_init_prompt: |-
+  YOU are {agent_name} in "{story_name}". This is what happen to you: {event_descirption}
+  Initiates a conversation with {character_name}. 
+  Give your response in format {"response": "here is the response"}.
+
+conversation_response_prompt: |-
+  YOU are {agent_name} in "{story_name}". This is what happen to you: {event_descirption}
+  Here is your memory: 
+  {memory}
+
+  Think about your relationship with {character_name} and sentiment towards what was said to you. 
+  Response according to what {character_name} SAYS to you: 
+  "{input}"
+
+  Give your response in format {"response": "here is the response"}.
+
+internal_thought: |-
+  You have been given the following input: {query}. 
+  You must think about it and plan what action to take.
+  For some context, here are your memories related to the query.
+   
+  MEMORIES sorted in relevance:
+  {top_matches}
+
+  Think of some actions you would take after hearing "{query}" based on your past thoughts and actions.
+  This is not shown to the outside world but only to yourself. It is just your internal thought."
+
+external_thought: |-
+  MEMORIES sorted in relevance:
+  {top_matches}
+
+  Based on the query, you have thought about the input and had the following thought: 
+  
+  {internal_thought}. 
+
+  Based on your thought and memories, respond to the query. You don't have to refer to them if they aren't useful.
+  {query}"
+
+# Prompts to create memories
+request_memory: |-
+  The user said to you:
+  '{query}'
+
+internal_thought_memory: |-
+  Based on the query "{query}", you thought:
+   '{internal_thought}'
+
+external_thought_memory: |-
+  Based on the query "{query}", you responded with:
+   '{external_thought}'

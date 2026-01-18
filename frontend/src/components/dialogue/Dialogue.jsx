@@ -1,0 +1,642 @@
+import React, { useState, useEffect,useRef } from 'react'
+import { CaretUpOutlined, CaretDownOutlined,SendOutlined,CloseOutlined,SoundTwoTone } from '@ant-design/icons'
+import axios from 'axios'
+//import testsound from '../audio/4_0_0.wav'
+//import Charlie from '../pictures/agent/Charlie-Bucket.png'
+//import Georgina from '../pictures/agent/Grandma-Georgina.png'
+//import Josephine from '../pictures/agent/Grandma-Josephine.png'
+//import George from '../pictures/agent/Grandpa-George.png'
+//import Joe from '../pictures/agent/Grandpa-Joe.png'
+//import MrBucket from '../pictures/agent/Mr-Bucket.png'
+//import MrsBucket from '../pictures/agent/Mrs-Bucket.png'
+//import MrWillyWonka from '../pictures/agent/Mr-Willy-Wonka.png'
+
+import { Typography, message, Row, Col, Button, Avatar, Space, Input } from 'antd'
+
+const { Text } = Typography
+const { TextArea } = Input;
+
+export default function Dialogue({ currenteventindex,dialist, maincharacter, voicelink, charinfo, charlist, storyname }) {
+  const [dianum, setDianum] = useState(dialist.length)
+  const [currentdiaindex, setCurrentdiaindex] = useState(0)
+  const [currentdia, setCurrentdia] = useState(dialist[0])
+  const [startchat, setStartchat] =  useState(0)
+  const [chatcha, setChatcha] = useState('')
+  const [freeresponse,setFreeresponse] = useState('')
+  const [freevoice,setFreevoice] = useState()
+  const [inputtext, setInputtext] = useState('')
+  // 聊天历史记录
+  const [chatHistory, setChatHistory] = useState([])
+  const chatContainerRef = useRef(null)
+
+//  useEffect(() => {
+//  if (typeof voicelink === 'undefined') {
+//    setVoice([])
+//  } else {
+//    setVoice(voicelink)
+//  }
+//}, [])
+  //console.log(voicelink)
+
+  useEffect(() => {
+    setCurrentdiaindex(0)
+    setCurrentdia(dialist[currentdiaindex])
+    setDianum(dialist.length)
+    setStartchat(0)
+    setChatcha('')
+    setFreeresponse('')
+    setFreevoice()
+    // 初始化聊天历史：将所有对话添加到历史记录
+    const initialHistory = dialist.map((dia, index) => ({
+      type: 'dialogue',
+      speaker: dia.speaker,
+      content: dia.content,
+      timestamp: new Date(),
+      index: index
+    }))
+    setChatHistory(initialHistory)
+  }, [dialist])
+
+  useEffect(() => {
+    setCurrentdia(dialist[currentdiaindex])
+    setFreeresponse('')
+    setFreevoice()
+  }, [currentdiaindex])
+
+  // 自动滚动到底部
+  useEffect(() => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight
+    }
+  }, [chatHistory, freeresponse])
+
+  useEffect(() => {
+    setFreeresponse('')
+    var datain = {
+      agent: chatcha,
+      event_index:currenteventindex,
+      storyname: storyname,
+      usercharacter: maincharacter,
+    }
+    if (chatcha.length>0){
+    axios
+      .post('/apilocal/init-conversation', datain)
+      .then(function (response) {
+        setFreeresponse(response.data.response)
+        // 添加AI初始回复到历史记录
+        const aiMessage = {
+          type: 'ai',
+          speaker: chatcha,
+          content: response.data.response,
+          timestamp: new Date()
+        }
+        setChatHistory(prev => [...prev, aiMessage])
+        //setFreevoice(response.data['voicelink-response'])
+      })
+      .catch(function (error) {
+        console.log(error)
+      })}
+  },[chatcha, storyname, maincharacter])
+
+
+  //console.log(dialist)
+  //console.log(avatardict)
+  //var diamaincha = []
+  //for (let j = 0; j < dialist.length; j++) {
+  //  if (
+  //    dialist[j].speaker in avatardict &&
+  //    !(diamaincha.includes(dialist[j].speaker)) &&
+  //    dialist[j].speaker !== maincharacter
+  //  ) {
+  //    diamaincha.push(dialist[j].speaker)
+  //  }
+  //}
+  //console.log( diamaincha)
+  //console.log(charlink[charlist.indexOf( diamaincha[0])])
+
+  var othercha =[]
+  for (let j =0; j < charlist.length; j++) {
+    if(charlist[j] !== maincharacter){
+      othercha.push(charlist[j])
+    }
+  }
+  //console.log(othercha)
+
+  //console.log(avatardict)
+  const matchavatar = (name, speaker,player) => {
+      if (name in charinfo){
+      if ( startchat === 0 && name === speaker) {
+        return (
+          <div>
+            <Avatar
+              src={charinfo[name]['piclink']}
+              size={48}
+              className="Dialogue-avatar-speaker"
+            />
+          </div>
+        )
+      } else if (startchat === 0 && !(name === speaker)){
+        return (
+          <div>
+            <Avatar
+              src={charinfo[name]['piclink']}
+              size={48}
+              className="Dialogue-avatar-else"
+            />
+          </div>
+        )
+      }else if (startchat === 1 && chatcha===''&&!(name===player)){
+        return (
+          <div>
+            <Avatar
+              src={charinfo[name]['piclink']}
+              size={48}
+              onClick={() => (setChatcha(name))} 
+              className="Dialogue-avatar-else"
+            />
+          </div>
+        )
+      }else if (startchat === 1 && chatcha===''&& name===player){
+        return (
+          <div>
+            <Avatar
+              src={charinfo[name]['piclink']}
+              size={48}
+              className="Dialogue-avatar-else"
+            />
+          </div>
+        )
+      }else if (startchat === 1 && chatcha === name){
+        return (
+          <div>
+            <Avatar
+              src={charinfo[name]['piclink']}
+              size={48}
+              className="Dialogue-avatar-speaker"
+            />
+          </div>
+        )
+      }else if (startchat === 1 && !(chatcha === name) && !(chatcha === '') && !(name===player)){
+        return (
+          <div>
+            <Avatar
+              src={charinfo[name]['piclink']}
+              size={48}
+              onClick={() => (setChatcha(name))} 
+              className="Dialogue-avatar-else"
+            />
+          </div>
+        )
+    }else if (startchat === 1 && !(chatcha === name) && !(chatcha === '') && name===player){
+      return (
+        <div>
+          <Avatar
+            src={charinfo[name]['piclink']}
+            size={48}
+            className="Dialogue-avatar-else"
+          />
+        </div>
+      )
+  }
+  }
+}
+
+  //console.log(chatcha)
+  //console.log(freeresponse)
+
+  const chatstart = () =>{
+    setChatcha('')
+    setStartchat(1)
+  }
+
+  const handleNextDia = () => {
+    if (currentdiaindex === dianum-1) {
+      message.info('Let\'s chat')
+      setStartchat(1)
+      setChatcha('')
+    } else {
+      setCurrentdia(dialist[currentdiaindex + 1])
+      setCurrentdiaindex(currentdiaindex + 1)
+      setChatcha('')
+      setStartchat(0)
+    }
+  }
+
+  const previousDia = () => {
+    if (currentdiaindex === 0) {
+      message.info('Now is the first.')
+    } else {
+      setCurrentdia(dialist[currentdiaindex - 1])
+      setCurrentdiaindex(currentdiaindex - 1)
+      setStartchat(0)
+      setChatcha('')
+    }
+  }
+
+  // 渲染聊天历史记录
+  const renderChatHistory = () => {
+    return chatHistory.map((item, index) => {
+      if (item.type === 'dialogue') {
+        // 渲染历史对话消息
+        const isMainCharacter = item.speaker === maincharacter
+        return (
+          <div key={`dialogue-${index}`} style={{ marginBottom: '15px' }}>
+            {isMainCharacter ? (
+              <div className="Dialogue-bubble-border-right">
+                <p className="Dialogue-speaker-content">{item.speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
+                <p className="Dialogue-content">{item.content}</p>
+              </div>
+            ) : (
+              <div className="Dialogue-bubble-border-left">
+                <p className="Dialogue-speaker-content">{item.speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
+                <p className="Dialogue-content">{item.content}</p>
+              </div>
+            )}
+          </div>
+        )
+      } else if (item.type === 'user') {
+        return (
+          <div key={`user-${index}`} style={{ marginBottom: '15px' }} className="Dialogue-bubble-border-right">
+            <p className="Dialogue-speaker-content">{item.speaker}:</p>
+            <p className="Dialogue-content">{item.content}</p>
+          </div>
+        )
+      } else if (item.type === 'ai') {
+        return (
+          <div key={`ai-${index}`} style={{ marginBottom: '15px' }} className="Dialogue-bubble-border-left">
+            <p className="Dialogue-speaker-content">{item.speaker}:</p>
+            <p className="Dialogue-content">{item.content}</p>
+          </div>
+        )
+      }
+      return null
+    })
+  }
+
+  //console.log(voicelink)
+    //  var audio = new Audio(voicelinklist[j]);
+  //  audio.play()
+
+  //function AudioPlayer({ src }) {
+  //  const audioRef = useRef();
+  //  return (
+  //    <div>
+  //      <audio
+  //        controls = "controls"
+  //        preload = "auto"
+  //        autobuffer = "true"
+  //        style = {{display: "none"}}
+  //        ref = {audioRef}
+  //      >
+  //       <source src={src} />
+  //      </audio> 
+  //      <button onClick = {() => audioRef.current.play()}>Play</button>
+  //    </div>
+  //  );
+  //}
+
+
+  const playaudio = (voicelinklist) =>{
+  //  voicelinklist?.map(audio => <AudioPlayer src={audio} autoPlay />);
+    //return(<div>
+    //voicelinklist.map(audio => <AudioPlayer src={audio} />);
+    //</div>)
+    //for (let j = 0; j < voicelinklist?.length; j++) {
+      if (voicelinklist?.length>0){
+    return (
+      <div>
+        <audio src={voicelinklist[0]} autoPlay />
+      </div>
+    )
+    }
+  }
+  //}
+
+  function playaudiolist(audiolist) {
+    if (audiolist?.length>0){
+    let e = document.createElement("audio");
+    let nowIndex = 0;
+    e.addEventListener("ended", () => {
+      if (nowIndex < audiolist.length - 1) {
+        nowIndex++;
+        e.src = audiolist[nowIndex];
+      } else if (nowIndex === audiolist.length - 1) {
+        e.pause()
+      }
+    });
+    e.src = audiolist[nowIndex];
+    e.autoplay = "autoplay";
+    document.body.appendChild(e);
+  }
+  }
+
+
+
+
+//{playaudio(voicelink[currentdiaindex])}
+  const contentBubble = (speaker, maincharacter, content = null) => {
+    const displayContent = content || currentdia?.content
+    const displaySpeaker = speaker || currentdia?.speaker
+    
+    if (startchat===0 && displaySpeaker === maincharacter) {
+      return (
+        <div className="Dialogue-bubble-border-right">
+          <p className="Dialogue-speaker-content">{displaySpeaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
+          <p className="Dialogue-content">{displayContent}</p>
+          {!content && playaudio(voicelink?.[currentdiaindex])}
+        </div>
+      )
+    } else if (startchat===0 && !(displaySpeaker === maincharacter)){
+      return (
+        <div className="Dialogue-bubble-border-left">
+          <p className="Dialogue-speaker-content">{displaySpeaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
+          <p className="Dialogue-content">{displayContent}</p>
+          {!content && playaudio(voicelink?.[currentdiaindex])}
+        </div>
+      )
+    }
+    // 如果是在聊天模式下，也显示历史对话
+    if (startchat === 1) {
+      if (displaySpeaker === maincharacter) {
+        return (
+          <div className="Dialogue-bubble-border-right">
+            <p className="Dialogue-speaker-content">{displaySpeaker}:</p>
+            <p className="Dialogue-content">{displayContent}</p>
+          </div>
+        )
+      } else {
+        return (
+          <div className="Dialogue-bubble-border-left">
+            <p className="Dialogue-speaker-content">{displaySpeaker}:</p>
+            <p className="Dialogue-content">{displayContent}</p>
+          </div>
+        )
+      }
+    }
+  }
+
+  //{playaudiolist(freevoice)}
+  const responseBubble = (speaker,response) => {
+    if (response!==''){
+      if (speaker === maincharacter) {
+        return (
+          <div className="Dialogue-bubble-border-right">
+            <p className="Dialogue-speaker-content">{speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
+            <p className="Dialogue-content">{response}</p>
+          </div>
+        )
+      } else if (!(speaker === maincharacter)){
+        return (
+          <div className="Dialogue-bubble-border-left">
+            <p className="Dialogue-speaker-content">{speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
+            <p className="Dialogue-content">{response}</p>
+          </div>
+        )
+      }
+    } 
+}
+
+const handleChange = (e) => {
+  const { value: inputValue } = e.target
+  setInputtext(inputValue)
+}
+
+ const sentinput =() => {
+  if (!inputtext.trim()) return
+  
+  // 保存输入文本
+  const messageText = inputtext.trim()
+  
+  // 添加用户消息到历史记录
+  const userMessage = {
+    type: 'user',
+    speaker: maincharacter,
+    content: messageText,
+    timestamp: new Date()
+  }
+  setChatHistory(prev => [...prev, userMessage])
+  setInputtext('')
+  
+  let datain = {
+    agent:chatcha, 
+    response:messageText,
+    event_index:currenteventindex,
+    storyname: storyname,
+    usercharacter: maincharacter,
+  }
+  axios
+    .post('/apilocal/response', datain)
+    .then(function (response) {
+      console.log(response.data)
+      setFreeresponse(response.data.response)
+      // 添加AI回复到历史记录
+      const aiMessage = {
+        type: 'ai',
+        speaker: chatcha,
+        content: response.data.response,
+        timestamp: new Date()
+      }
+      setChatHistory(prev => [...prev, aiMessage])
+    })
+    .catch(function (error) {
+      console.log(error)
+    })
+ }
+
+  const freechat = () =>{
+    if (startchat ===1 & !(chatcha==='')){
+      return(
+        <div style={{ position: 'sticky', bottom: 0, background: 'rgba(255, 255, 255, 0.95)', padding: '10px', borderRadius: '10px' }}>
+          <TextArea 
+            value={inputtext}
+            showCount 
+            allowClear='True' 
+            style={{height: 100,marginBottom: 24,}} 
+            onChange={handleChange}
+            onPressEnter={(e) => {
+              if (e.shiftKey) return
+              e.preventDefault()
+              sentinput()
+            }}
+          />
+          <Row>
+            <Col span={20}>
+            </Col>
+            <Col span={4}>
+          <Button onClick={sentinput} shape="round" icon= {<SendOutlined rotate={270} />}/>
+          </Col>
+          </Row>
+        </div>
+      )
+    }else if(startchat ===1 & chatcha===''){
+      return(
+        <div >
+          <p className='Dialogue-speaker-name'>Please choose a character to chat with. </p>
+        </div>
+      )
+    }
+  }
+
+
+  if (dianum !== 0) {
+    return (
+      <div >
+        <Row >
+          <Col span={6} >
+           <div className='hide-bubble'>
+            <div className='Dialogue-avatar-place'>
+            {othercha.map((cha) => (
+              <Col xs={16} sm={16} lg={16}>
+                <Row className="Dialogue-avatar-holder">
+                  {matchavatar(cha, currentdia?.speaker,maincharacter)}
+                </Row>
+                <Space
+                  direction="horizontal"
+                  style={{
+                    width: '100%',
+                    justifyContent: 'center',
+                    marginTop: 10,
+                    textAlign: 'center',
+                  }}>
+                  <Text className="Dialogue-speaker-name">{cha}</Text>
+                </Space>
+              </Col>
+            ))}
+            </div>
+            </div>
+          </Col>
+          <Col span={18}>
+            <Row>
+              <Col span={18} className="Dialogue-content-holder">
+                <div 
+                  ref={chatContainerRef}
+                  style={{
+                    maxHeight: '60vh',
+                    overflowY: 'auto',
+                    padding: '20px',
+                    paddingBottom: startchat === 1 && chatcha !== '' ? '200px' : '20px'
+                  }}
+                >
+                  {renderChatHistory()}
+                  {startchat === 0 && contentBubble(currentdia?.speaker, maincharacter)}
+                  {startchat === 1 && responseBubble(chatcha, freeresponse)}
+                </div>
+                {freechat()}
+              </Col>
+              <Col span={6}>
+                <Row className="Dialogue-avatar-holder">
+                  {matchavatar(maincharacter, currentdia?.speaker,maincharacter)}
+                </Row>
+                <Space
+                  direction="horizontal"
+                  style={{
+                    width: '100%',
+                    justifyContent: 'center',
+                    marginTop: 10,
+                    textAlign:'cebter',
+                  }}>
+                  <Text className="Dialogue-speaker-name" allowClear={{ clearIcon: <CloseOutlined />   }}>{maincharacter}</Text>
+                </Space>
+                <Row>
+                  <Button
+                    type="primary"
+                    shape="round"
+                    className="Dialogue-button"
+                    onClick={previousDia}>
+                    <CaretUpOutlined style={{ fontSize: '15px' }} />
+                  </Button>
+                </Row>
+                <Row className="Dialogue-label">
+                  {currentdiaindex + 1} / {dianum}
+                </Row>
+                <Row>
+                  <Button
+                    type="primary"
+                    shape="round"
+                    className="Dialogue-button"
+                    onClick={handleNextDia}>
+                    <CaretDownOutlined style={{ fontSize: '15px' }} />
+                  </Button>
+                </Row>
+              </Col>
+            </Row>
+          </Col>
+        </Row>
+      </div>
+    )
+  } else if (dianum === 0) {
+    return (
+      <div>
+        <Row>
+          <Col span={6}>
+          <div className='hide-bubble'>
+          <div className='Dialogue-avatar-place'>
+            {othercha.map((cha) => (
+              <Col xs={16} sm={16} lg={16}>
+                <Row className="Dialogue-avatar-holder">
+                  {matchavatar(cha, currentdia?.speaker,maincharacter)}
+                </Row>
+                <Space
+                  direction="horizontal"
+                  style={{
+                    width: '100%',
+                    justifyContent: 'center',
+                    marginTop: 10,
+                    textAlign: 'center',
+                  }}>
+                  <Text className="Dialogue-speaker-name">{cha}</Text>
+                </Space>
+              </Col>
+            ))}
+            </div> 
+           </div> 
+          </Col>
+          <Col span={18}>
+            <Row>
+              <Col span={18} className="Dialogue-content-holder">
+                <div 
+                  ref={chatContainerRef}
+                  style={{
+                    maxHeight: '60vh',
+                    overflowY: 'auto',
+                    padding: '20px',
+                    paddingBottom: startchat === 1 && chatcha !== '' ? '200px' : '20px'
+                  }}
+                >
+                  {renderChatHistory()}
+                  {responseBubble(chatcha, freeresponse)}
+                </div>
+                {freechat()}
+              </Col>
+              <Col span={6}>
+                <Row className="Dialogue-avatar-holder">
+                  {matchavatar(maincharacter, 'nobody',maincharacter)}
+                </Row>
+                <Space
+                  direction="horizontal"
+                  style={{
+                    width: '100%',
+                    justifyContent: 'center',
+                    marginTop: 10,
+                    textAlign:'cebter',
+                  }}>
+                  <Text className="Dialogue-speaker-name">{maincharacter}</Text>
+                </Space>
+                <Row>
+                  <Button
+                    type="primary"
+                    shape="round"
+                    className="Dialogue-button"
+                    onClick={chatstart}>
+                    Chat
+                  </Button>
+                </Row>
+              </Col>
+            </Row>
+          </Col>
+        </Row>
+      </div>
+    )
+  }
+}
+
