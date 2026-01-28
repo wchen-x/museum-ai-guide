@@ -8,11 +8,25 @@ from config import Config
 #from logs import logger
 from openai import OpenAI
 import os
-client = OpenAI()
+
+## TRYING TO GET SMOKE MODE UP AND RUNNING
+
+#if in smoke mode open ai client not initialised since we dont need api calls and testing safety logic but if not created as per usual
+SMOKE_MODE = os.getenv("SAFETY_SMOKE_MODE") == "1"
+
+client = None
+
+if not SMOKE_MODE:
+    client = OpenAI()
+
+
 
 from config.config import Config
 cfg = Config()
-os.environ['OPENAI_API_KEY'] = cfg.openai_api_key
+# os.environ['OPENAI_API_KEY'] = cfg.openai_api_key
+
+if (not SMOKE_MODE) and cfg.openai_api_key:
+    os.environ["OPENAI_API_KEY"] = str(cfg.openai_api_key)
 
 Embedding = list[np.float32] | np.ndarray[Any, np.dtype[np.float32]]
 """Embedding vector"""
@@ -45,6 +59,9 @@ def get_embedding(
         List[float]: The embedding.
     """
     cfg = Config()
+
+    if SMOKE_MODE:
+        raise RuntimeError("get_embedding() called in smoke mode but this should be impossible.")
     
     multiple = isinstance(input, list) and all(not isinstance(i, int) for i in input)
 
@@ -71,7 +88,8 @@ def get_embedding(
         api_key=cfg.azure_api_key,
         **kwargs,
     ).data"""
-    print(cfg.openai_api_key)
+    # print(cfg.openai_api_key)
+
     embeddings = client.embeddings.create(input = input, model='text-embedding-ada-002').data
     #embeddings = response['data']
 
