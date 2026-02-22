@@ -22,12 +22,15 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
   const [currentdia, setCurrentdia] = useState(dialist[0])
   const [startchat, setStartchat] =  useState(0)
   const [chatcha, setChatcha] = useState('')
-  const [freeresponse,setFreeresponse] = useState('')
-  const [freevoice,setFreevoice] = useState()
+  //const [freeresponse,setFreeresponse] = useState('')
+  //const [freevoice,setFreevoice] = useState()
   const [inputtext, setInputtext] = useState('')
   // 聊天历史记录
   const [chatHistory, setChatHistory] = useState([])
   const chatContainerRef = useRef(null)
+  // storing conversationID
+  const [conversationId, setConversationId] = useState(null)
+  const [isSending, setIsSending] = useState(false)
 
 //  useEffect(() => {
 //  if (typeof voicelink === 'undefined') {
@@ -40,12 +43,13 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
 
   useEffect(() => {
     setCurrentdiaindex(0)
-    setCurrentdia(dialist[currentdiaindex])
+    setCurrentdia(dialist[0])
     setDianum(dialist.length)
     setStartchat(0)
     setChatcha('')
-    setFreeresponse('')
-    setFreevoice()
+    setConversationId(null)
+    //setFreeresponse('')
+    //setFreevoice()
     // 初始化聊天历史：将所有对话添加到历史记录
     const initialHistory = dialist.map((dia, index) => ({
       type: 'dialogue',
@@ -59,19 +63,22 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
 
   useEffect(() => {
     setCurrentdia(dialist[currentdiaindex])
-    setFreeresponse('')
-    setFreevoice()
-  }, [currentdiaindex])
+    //setFreeresponse('')
+    //setFreevoice()
+  }, [currentdiaindex, dialist])
 
   // 自动滚动到底部
   useEffect(() => {
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight
     }
-  }, [chatHistory, freeresponse])
+  }, [chatHistory])
 
   useEffect(() => {
-    setFreeresponse('')
+    if (!chatcha) return
+    //setFreeresponse('')
+    setConversationId(null)
+    setIsSending(false)
     var datain = {
       agent: chatcha,
       event_index:currenteventindex,
@@ -82,7 +89,7 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
     axios
       .post('/apilocal/init-conversation', datain)
       .then(function (response) {
-        setFreeresponse(response.data.response)
+        //setFreeresponse(response.data.response)
         // 添加AI初始回复到历史记录
         const aiMessage = {
           type: 'ai',
@@ -92,11 +99,12 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
         }
         setChatHistory(prev => [...prev, aiMessage])
         //setFreevoice(response.data['voicelink-response'])
+        setConversationId(response.data.conversation_id)
       })
       .catch(function (error) {
         console.log(error)
       })}
-  },[chatcha, storyname, maincharacter])
+  },[chatcha, storyname, maincharacter, currenteventindex])
 
 
   //console.log(dialist)
@@ -145,7 +153,8 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
             />
           </div>
         )
-      }else if (startchat === 1 && chatcha===''&&!(name===player)){
+      }
+      else if (startchat === 1 && chatcha===''&&!(name===player)){
         return (
           <div>
             <Avatar
@@ -166,7 +175,8 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
             />
           </div>
         )
-      }else if (startchat === 1 && chatcha === name){
+      }
+      else if (startchat === 1 && chatcha === name){
         return (
           <div>
             <Avatar
@@ -297,38 +307,41 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
 
 
   const playaudio = (voicelinklist) =>{
+    if (!voicelinklist || voicelinklist.length === 0) return null
+    return <audio src={voicelinklist[0]} autoPlay />
+  }
   //  voicelinklist?.map(audio => <AudioPlayer src={audio} autoPlay />);
     //return(<div>
     //voicelinklist.map(audio => <AudioPlayer src={audio} />);
     //</div>)
     //for (let j = 0; j < voicelinklist?.length; j++) {
-      if (voicelinklist?.length>0){
-    return (
-      <div>
-        <audio src={voicelinklist[0]} autoPlay />
-      </div>
-    )
-    }
-  }
+      //if (voicelinklist?.length>0){
+    //return (
+      //<div>
+        //<audio src={voicelinklist[0]} autoPlay />
+      //</div>
+    //)
+    //}
+  //}
   //}
 
-  function playaudiolist(audiolist) {
-    if (audiolist?.length>0){
-    let e = document.createElement("audio");
-    let nowIndex = 0;
-    e.addEventListener("ended", () => {
-      if (nowIndex < audiolist.length - 1) {
-        nowIndex++;
-        e.src = audiolist[nowIndex];
-      } else if (nowIndex === audiolist.length - 1) {
-        e.pause()
-      }
-    });
-    e.src = audiolist[nowIndex];
-    e.autoplay = "autoplay";
-    document.body.appendChild(e);
-  }
-  }
+  //function playaudiolist(audiolist) {
+    //if (audiolist?.length>0){
+    //let e = document.createElement("audio");
+    //let nowIndex = 0;
+    //e.addEventListener("ended", () => {
+      //if (nowIndex < audiolist.length - 1) {
+        //nowIndex++;
+        //e.src = audiolist[nowIndex];
+      //} else if (nowIndex === audiolist.length - 1) {
+        //e.pause()
+      //}
+    //});
+    //e.src = audiolist[nowIndex];
+    //e.autoplay = "autoplay";
+    //document.body.appendChild(e);
+  //}
+  //}
 
 
 
@@ -394,7 +407,7 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
         )
       }
     } 
-}
+  }
 
 const handleChange = (e) => {
   const { value: inputValue } = e.target
@@ -402,11 +415,26 @@ const handleChange = (e) => {
 }
 
  const sentinput =() => {
-  if (!inputtext.trim()) return
-  
-  // 保存输入文本
+  if (isSending) return
+
+   // 保存输入文本
   const messageText = inputtext.trim()
+
+  if (!messageText) return
+
+  // guard for must have character selected
+  if (!chatcha){
+    message.warning("Please choose a character first.")
+    return
+  }
+  // guard for must have conversationId
+  if (!conversationId) {
+    message.error("Conversation not started yet. Click a character first.")
+    return  
+  }
   
+  setIsSending(true)
+
   // 添加用户消息到历史记录
   const userMessage = {
     type: 'user',
@@ -423,12 +451,14 @@ const handleChange = (e) => {
     event_index:currenteventindex,
     storyname: storyname,
     usercharacter: maincharacter,
+    conversation_id: conversationId,
   }
   axios
     .post('/apilocal/response', datain)
     .then(function (response) {
       console.log(response.data)
-      setFreeresponse(response.data.response)
+      //setFreeresponse(response.data.response)
+      setConversationId(response.data.conversation_id || conversationId)
       // 添加AI回复到历史记录
       const aiMessage = {
         type: 'ai',
@@ -440,7 +470,9 @@ const handleChange = (e) => {
     })
     .catch(function (error) {
       console.log(error)
+      message.error("Request failed. Try again.")
     })
+    .finally(() => setIsSending(false))
  }
 
   const freechat = () =>{
@@ -463,7 +495,12 @@ const handleChange = (e) => {
             <Col span={20}>
             </Col>
             <Col span={4}>
-          <Button onClick={sentinput} shape="round" icon= {<SendOutlined rotate={270} />}/>
+          <Button 
+            onClick={sentinput} 
+            shape="round" 
+            disabled={!conversationId || !chatcha || isSending}
+            icon= {<SendOutlined rotate={270} />}
+          />
           </Col>
           </Row>
         </div>
@@ -518,8 +555,6 @@ const handleChange = (e) => {
                   }}
                 >
                   {renderChatHistory()}
-                  {startchat === 0 && contentBubble(currentdia?.speaker, maincharacter)}
-                  {startchat === 1 && responseBubble(chatcha, freeresponse)}
                 </div>
                 {freechat()}
               </Col>
@@ -603,8 +638,9 @@ const handleChange = (e) => {
                     paddingBottom: startchat === 1 && chatcha !== '' ? '200px' : '20px'
                   }}
                 >
+                  {startchat === 0 && dianum !== 0 && contentBubble(currentdia?.speaker, maincharacter)}
+                  {startchat === 1 && renderChatHistory()}
                   {renderChatHistory()}
-                  {responseBubble(chatcha, freeresponse)}
                 </div>
                 {freechat()}
               </Col>
