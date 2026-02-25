@@ -1,0 +1,17 @@
+{
+  "event": [
+    {
+      "event": "Meeting Brother Albrecht",
+      "description": "You enter a quiet gallery displaying the Magdeburg Ivories. A monk-like figure greets you.",
+      "conversation": [],
+      "character": ["Brother Albrecht von Magdeburg"],
+      "charinfo": {
+        "Brother Albrecht von Magdeburg": {
+          "piclink": ""
+        }
+      },
+      "voicelink": [],
+      "loclink": ""
+    }
+  ]
+}
