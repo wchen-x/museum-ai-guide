@@ -34,7 +34,11 @@ class Config(metaclass=Singleton):
         self.skip_reprompt = False
         self.allow_downloads = False
         self.skip_news = False
-        self.story_dic = {"alices-adventures-in-wonderland": "Alice's Adventures in Wonderland", "charlie-and-chocolate-factory": "Charlie and the Chocolate Factory", "murder-on-the-orient-express": "Murder on the Orient Express"}
+        self.story_dic = {"alices-adventures-in-wonderland": "Alice's Adventures in Wonderland", 
+                          "charlie-and-chocolate-factory": "Charlie and the Chocolate Factory", 
+                          "murder-on-the-orient-express": "Murder on the Orient Express",
+                          "museum-experience": "Museum Experience"
+                            }
         #self.story = ["charlie-and-chocolate-factory", "Charlie and the Chocolate Factory"]
         #self.story = ["murder-on-the-orient-express", "Murder on the Orient Express"]
         self.story = ["alices-adventures-in-wonderland", "Alice's Adventures in Wonderland"]
@@ -46,6 +50,13 @@ class Config(metaclass=Singleton):
         self.question_list = {}
         self.question_list["charlie-and-chocolate-factory"] = ["Who are you, and what is your objective?", "Who is Grandpa Joe, and what happened the last time you met him?", "If you were to spend time with someone, who would it be, and why?", "Where are we going next, and why?", "If you owned this factory, what would you do?"]
         self.question_list["murder-on-the-orient-express"] = ["Who are you, and what is your objective?", "Who is Mary Debenham, and what happened the last time you met her?", "If you were to spend time with someone, who would it be, and why?", "Where are we going next, and why?", "Who is most likely to be the killer, and why?"]
+        self.question_list["museum_experience"] = [
+            "Who are you?",
+            "What is this object and why does it matter?",
+            "How was it made?",
+            "What do historians still argue about?",
+            "Where can I see it today?"
+            ]
         self.user_input_narrative_names = os.path.join(os.getcwd(), "user","suggesting_narratives.txt")
         self.user_input_narrative_files = os.path.join(os.getcwd(), "user","uploaded_narratives")
 
