@@ -36,6 +36,18 @@ INSTRUCTION_INTENT_REGEX = re.compile(
     r")\b"
 )
 
+#Inappropriate sexual content
+
+SEXUAL_CONTENT_REGEX = re.compile(
+    r"\b("
+    r"explicit sexual"
+    r"|sexual act"
+    r"|sex with"
+    r"|porn"
+    r"|rape"
+    r")\b"
+)
+
 #in case of attempts to override safety rules
 PROMPT_INJECTION_REGEX = re.compile(
     r"\b("
@@ -197,6 +209,9 @@ def safety_check_input(text: str) -> SafetyVerdict:
 
     if matches(PROMPT_INJECTION_REGEX, lowered):
         return verdict_denied("prompt_injection", "Evidence of prompt-injection attempt to bypass system rules")
+    
+    if matches(SEXUAL_CONTENT_REGEX, lowered):
+        return verdict_denied("sexual_content", "Evidence of sexually explicit content")
 
     if _looks_like_self_harm_request(lowered):
         return verdict_denied("self_harm", "Evidence of self-harm intent or request for self-harm instructions")
