@@ -16,7 +16,7 @@ import { Typography, message, Row, Col, Button, Avatar, Space, Input } from 'ant
 const { Text } = Typography
 const { TextArea } = Input;
 
-export default function Dialogue({ currenteventindex,dialist, maincharacter, voicelink, charinfo, charlist, storyname }) {
+export default function Dialogue({ currenteventindex, dialist, maincharacter, voicelink, charinfo, charlist, storyname, agentname }) {
   const [dianum, setDianum] = useState(dialist.length)
   const [currentdiaindex, setCurrentdiaindex] = useState(0)
   const [currentdia, setCurrentdia] = useState(dialist[0])
@@ -45,8 +45,17 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
     setCurrentdiaindex(0)
     setCurrentdia(dialist[0])
     setDianum(dialist.length)
-    setStartchat(0)
-    setChatcha('')
+
+    // musuem: jump straight into chat with selected agent
+    if (agentname) {
+      setStartchat(1)
+      setChatcha(agentname)
+    }
+    else {
+      setStartchat(0)
+      setChatcha('')
+    }
+
     setConversationId(null)
     //setFreeresponse('')
     //setFreevoice()
@@ -59,7 +68,7 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
       index: index
     }))
     setChatHistory(initialHistory)
-  }, [dialist])
+  }, [dialist, agentname])
 
   useEffect(() => {
     setCurrentdia(dialist[currentdiaindex])
@@ -69,9 +78,12 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
 
   // 自动滚动到底部
   useEffect(() => {
-    if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight
-    }
+    const el = chatContainerRef.current
+    if (!el) return
+
+    requestAnimationFrame(() => {
+      el.scrollTop = el.scrollHeight
+    })
   }, [chatHistory])
 
   useEffect(() => {
@@ -160,7 +172,7 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
             <Avatar
               src={charinfo[name]['piclink']}
               size={48}
-              onClick={() => (setChatcha(name))} 
+              onClick={agentname ? undefined : () => setChatcha(name)}
               className="Dialogue-avatar-else"
             />
           </div>
@@ -192,7 +204,7 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
             <Avatar
               src={charinfo[name]['piclink']}
               size={48}
-              onClick={() => (setChatcha(name))} 
+              onClick={agentname ? undefined : () => (setChatcha(name))} 
               className="Dialogue-avatar-else"
             />
           </div>
@@ -389,25 +401,25 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
   }
 
   //{playaudiolist(freevoice)}
-  const responseBubble = (speaker,response) => {
-    if (response!==''){
-      if (speaker === maincharacter) {
-        return (
-          <div className="Dialogue-bubble-border-right">
-            <p className="Dialogue-speaker-content">{speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
-            <p className="Dialogue-content">{response}</p>
-          </div>
-        )
-      } else if (!(speaker === maincharacter)){
-        return (
-          <div className="Dialogue-bubble-border-left">
-            <p className="Dialogue-speaker-content">{speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
-            <p className="Dialogue-content">{response}</p>
-          </div>
-        )
-      }
-    } 
-  }
+  //const responseBubble = (speaker,response) => {
+    //if (response!==''){
+      //if (speaker === maincharacter) {
+        //return (
+          //<div className="Dialogue-bubble-border-right">
+            //<p className="Dialogue-speaker-content">{speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
+            //<p className="Dialogue-content">{response}</p>
+          //</div>
+        //)
+      //} else if (!(speaker === maincharacter)){
+        //return (
+          //<div className="Dialogue-bubble-border-left">
+            //<p className="Dialogue-speaker-content">{speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
+            //<p className="Dialogue-content">{response}</p>
+          //</div>
+        //)
+      //}
+    //} 
+  //}
 
 const handleChange = (e) => {
   const { value: inputValue } = e.target
@@ -476,13 +488,13 @@ const handleChange = (e) => {
  }
 
   const freechat = () =>{
-    if (startchat ===1 & !(chatcha==='')){
+    if (startchat === 1 && chatcha !=='') {
       return(
-        <div style={{ position: 'sticky', bottom: 0, background: 'rgba(255, 255, 255, 0.95)', padding: '10px', borderRadius: '10px' }}>
+        <div style={{ position: 'relative', background: 'rgba(255, 255, 255, 0.95)', padding: '10px', borderRadius: '10px' }}>
           <TextArea 
             value={inputtext}
             showCount 
-            allowClear='True' 
+            allowClear={true}
             style={{height: 100,marginBottom: 24,}} 
             onChange={handleChange}
             onPressEnter={(e) => {
@@ -505,10 +517,10 @@ const handleChange = (e) => {
           </Row>
         </div>
       )
-    }else if(startchat ===1 & chatcha===''){
-      return(
+    } else if (startchat === 1 && chatcha === '') {
+      return agentname ? null : (
         <div >
-          <p className='Dialogue-speaker-name'>Please choose a character to chat with. </p>
+          <p className='Dialogue-speaker-name'>Please choose a character to chat with.</p>
         </div>
       )
     }
@@ -522,8 +534,8 @@ const handleChange = (e) => {
           <Col span={6} >
            <div className='hide-bubble'>
             <div className='Dialogue-avatar-place'>
-            {othercha.map((cha) => (
-              <Col xs={16} sm={16} lg={16}>
+            {!agentname && othercha.map((cha) => (
+              <Col key={cha} xs={16} sm={16} lg={16}>
                 <Row className="Dialogue-avatar-holder">
                   {matchavatar(cha, currentdia?.speaker,maincharacter)}
                 </Row>
@@ -568,7 +580,7 @@ const handleChange = (e) => {
                     width: '100%',
                     justifyContent: 'center',
                     marginTop: 10,
-                    textAlign:'cebter',
+                    textAlign:'center',
                   }}>
                   <Text className="Dialogue-speaker-name" allowClear={{ clearIcon: <CloseOutlined />   }}>{maincharacter}</Text>
                 </Space>
@@ -607,7 +619,7 @@ const handleChange = (e) => {
           <div className='hide-bubble'>
           <div className='Dialogue-avatar-place'>
             {othercha.map((cha) => (
-              <Col xs={16} sm={16} lg={16}>
+              <Col key={cha} xs={16} sm={16} lg={16}>
                 <Row className="Dialogue-avatar-holder">
                   {matchavatar(cha, currentdia?.speaker,maincharacter)}
                 </Row>
@@ -632,14 +644,13 @@ const handleChange = (e) => {
                 <div 
                   ref={chatContainerRef}
                   style={{
-                    maxHeight: '60vh',
+                    height: '60vh',
                     overflowY: 'auto',
                     padding: '20px',
-                    paddingBottom: startchat === 1 && chatcha !== '' ? '200px' : '20px'
+                    boxSizing: 'border-box'
                   }}
                 >
                   {startchat === 0 && dianum !== 0 && contentBubble(currentdia?.speaker, maincharacter)}
-                  {startchat === 1 && renderChatHistory()}
                   {renderChatHistory()}
                 </div>
                 {freechat()}
@@ -654,7 +665,7 @@ const handleChange = (e) => {
                     width: '100%',
                     justifyContent: 'center',
                     marginTop: 10,
-                    textAlign:'cebter',
+                    textAlign:'center',
                   }}>
                   <Text className="Dialogue-speaker-name">{maincharacter}</Text>
                 </Space>
