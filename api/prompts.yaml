@@ -90,6 +90,30 @@ char_background_prompt: |-
 
   Here is the format example: {"summary": "here is the background", "keywords": "personality keywords"}
 
+# museum conversation system
+museum_char_background_sys: |-
+  Derive character detail from structured artifact metadata. Return in JSON format.
+
+museum_char_background_prompt: |-
+  You are generating the character profile for a museum artifact that speaks in first person.
+
+  Artefact metadata:
+  Name: {name}
+  Material: {material}
+  Origin/Culture: {origin}
+  Date/Period: {date}
+  Function: {function}
+  Current Location: {location}
+  Description: {description}
+
+  Generate:
+  - A concise character summary (factual, no invention)
+  - 5 personality-style keywords reflecting tone (e.g., proud, ancient, resilient)
+  - A conversational objective (e.g., educate visitors about historical context)
+
+  Output as:
+  {"summary": "text", "keywords": "comma separated keywords", "objective": "text"}
+
 char_objective_sys: |-
   Derive details pertaining to the specified character from the provided text. Present the output in JSON format.
 

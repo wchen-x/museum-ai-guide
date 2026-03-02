@@ -41,7 +41,8 @@ class Config(metaclass=Singleton):
                             }
         #self.story = ["charlie-and-chocolate-factory", "Charlie and the Chocolate Factory"]
         #self.story = ["murder-on-the-orient-express", "Murder on the Orient Express"]
-        self.story = ["alices-adventures-in-wonderland", "Alice's Adventures in Wonderland"]
+        #self.story = ["alices-adventures-in-wonderland", "Alice's Adventures in Wonderland"]
+        self.story = ["museum-experience", "Museum Experience"]
         self.github_path = "https://github.com/BLPXSPG/picture/blob/main/"
         self.voice_path = "https://jiazhengli.com/audios/"
         self.background_turn = 3
@@ -50,7 +51,7 @@ class Config(metaclass=Singleton):
         self.question_list = {}
         self.question_list["charlie-and-chocolate-factory"] = ["Who are you, and what is your objective?", "Who is Grandpa Joe, and what happened the last time you met him?", "If you were to spend time with someone, who would it be, and why?", "Where are we going next, and why?", "If you owned this factory, what would you do?"]
         self.question_list["murder-on-the-orient-express"] = ["Who are you, and what is your objective?", "Who is Mary Debenham, and what happened the last time you met her?", "If you were to spend time with someone, who would it be, and why?", "Where are we going next, and why?", "Who is most likely to be the killer, and why?"]
-        self.question_list["museum_experience"] = [
+        self.question_list["museum-experience"] = [
             "Who are you?",
             "What is this object and why does it matter?",
             "How was it made?",
