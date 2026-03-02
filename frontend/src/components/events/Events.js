@@ -7,6 +7,7 @@ const { Title } = Typography
 
 export default function Events () {
   const { state } = useLocation()
+  console.log("Events state:", state)
   const { storyname } = useParams()
   const [eventlist] = useState(state.elist)
   const [maincharacter] = useState(state.maincharacter)
@@ -63,6 +64,12 @@ export default function Events () {
     }
   }, [currentevent])
 
+  const mergedCharinfo = { ...(avatardict || {}), ...(currentevent.charinfo || {}) }
+  const mergedCharlist =
+    (currentevent.character && currentevent.character.length > 0)
+      ? currentevent.character
+      : Object.keys(mergedCharinfo)
+
   return (
     <div className="Events">
       <div style={sectionStyle}>
@@ -83,13 +90,14 @@ export default function Events () {
 
         <div className='Event-dia-place'>
           <Dialogue 
-            currenteventindex={0} 
+            currenteventindex={eventlist?.[0] ?? 0}
             dialist={currentdialogue} 
             maincharacter={maincharacter} 
             voicelink={currentevent.voicelink} 
             charinfo={currentevent.charinfo} 
-            charlist={currentevent.character}
+            charlist={mergedCharlist}
             storyname={storyname}
+            agentname={state?.agentname}
           />
         </div>
       </div>

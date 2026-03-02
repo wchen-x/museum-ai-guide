@@ -9,6 +9,7 @@ export default function InitStory() {
   const [avatardict] = useState(state.avatardict)
   const [initstate, setInitstate] = useState(0)
   const { storyname } = useParams()
+  const [agentname] = useState(state.agentname)
 
   useEffect(() => {
     // 不再需要API调用，直接设置为完成状态
@@ -30,7 +31,7 @@ export default function InitStory() {
 }else if (initstate==1){
   return(
     <div className='Cacf'>
-      <Link to={"/story/" + `${storyname}` + "/events"} state={{ elist: eventlist, maincharacter: maincharacter,avatardict:avatardict }}>
+      <Link to={"/story/" + `${storyname}` + "/events"} state={{ elist: eventlist, maincharacter: maincharacter, avatardict:avatardict, agentname:agentname }}>
         <Button  shape="round" size={'large'} className='initebutton'> 
           Let's Go!
         </Button>
