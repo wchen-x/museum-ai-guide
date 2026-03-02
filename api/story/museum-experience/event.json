@@ -1,9 +1,22 @@
-[
-  {
-    "event": "Visitor approaches the Magdeburg Ivories exhibit",
-    "character": ["Brother Albrecht von Magdeburg"],
-    "location": "Medieval Gallery",
-    "description": "A visitor stops at the display and looks closely at the carved ivory panels. They seem curious about who made them, what they show, and why they were important.",
-    "conversation": []
-  }
-]
+{
+  "total events": 1,
+  "current index": 0,
+  "event": [
+    {
+      "event": "Visitor approaches the Magdeburg Ivories exhibit",
+      "character": ["Brother Albrecht von Magdeburg"],
+      "location": "Medieval Gallery",
+      "description": "A visitor stops at the display and looks closely at the carved ivory panels. They seem curious about who made them, what they show, and why they were important.",
+      "conversation": [],
+      "artifact": {
+        "name": "Magdeburg Ivories",
+        "material": "Ivory",
+        "origin": "Magdeburg (Germany)",
+        "date": "10th century (c. 962-968)",
+        "function": "Religious art / devotional object",
+        "current_location": "Medieval Gallery",
+        "description": "Carved ivory panels showing ..."
+      }
+    }
+  ]
+}
