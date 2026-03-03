@@ -31,6 +31,12 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
   // storing conversationID
   const [conversationId, setConversationId] = useState(null)
   const [isSending, setIsSending] = useState(false)
+  const [isStarting, setIsStarting] = useState(false)
+
+  const othercha = charlist.filter(c => c !== maincharacter)
+  const activeAgent = agentname || chatcha
+  const chatMode = startchat === 1 || !!agentname
+  const defaultAgent = agentname || othercha[0] || "";
 
 //  useEffect(() => {
 //  if (typeof voicelink === 'undefined') {
@@ -87,36 +93,36 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
   }, [chatHistory])
 
   useEffect(() => {
-    if (!chatcha) return
-    //setFreeresponse('')
+    if (!activeAgent) return
+
     setConversationId(null)
     setIsSending(false)
-    var datain = {
-      agent: chatcha,
-      event_index:currenteventindex,
-      storyname: storyname,
+    setIsStarting(true)
+
+    const datain = {
+      agent: activeAgent,
+      event_index: currenteventindex,
+      storyname,
       usercharacter: maincharacter,
     }
-    if (chatcha.length>0){
+
     axios
       .post('/apilocal/init-conversation', datain)
-      .then(function (response) {
+      .then((response) => {
         //setFreeresponse(response.data.response)
         // 添加AI初始回复到历史记录
         const aiMessage = {
           type: 'ai',
-          speaker: chatcha,
+          speaker: activeAgent,
           content: response.data.response,
-          timestamp: new Date()
+          timestamp: new Date(),
         }
-        setChatHistory(prev => [...prev, aiMessage])
+        setChatHistory(prev => [...prev, aiMessage]) 
         //setFreevoice(response.data['voicelink-response'])
         setConversationId(response.data.conversation_id)
       })
-      .catch(function (error) {
-        console.log(error)
-      })}
-  },[chatcha, storyname, maincharacter, currenteventindex])
+      .finally(() => setIsStarting(false))
+  },[activeAgent, storyname, currenteventindex, maincharacter])
 
 
   //console.log(dialist)
@@ -134,12 +140,6 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
   //console.log( diamaincha)
   //console.log(charlink[charlist.indexOf( diamaincha[0])])
 
-  var othercha =[]
-  for (let j =0; j < charlist.length; j++) {
-    if(charlist[j] !== maincharacter){
-      othercha.push(charlist[j])
-    }
-  }
   //console.log(othercha)
 
   //console.log(avatardict)
@@ -227,21 +227,34 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
   //console.log(freeresponse)
 
   const chatstart = () =>{
-    setChatcha('')
     setStartchat(1)
+    if (!agentname) {
+      if (!defaultAgent) {
+        message.warning("No character available to chat with.")
+        return
+      }
+      setChatcha(defaultAgent)
+    }
   }
 
   const handleNextDia = () => {
-    if (currentdiaindex === dianum-1) {
-      message.info('Let\'s chat')
+    const atLastSlide = currentdiaindex >= dianum - 1
+    if (atLastSlide) {
+      message.info("Let's chat")
       setStartchat(1)
-      setChatcha('')
-    } else {
-      setCurrentdia(dialist[currentdiaindex + 1])
-      setCurrentdiaindex(currentdiaindex + 1)
-      setChatcha('')
-      setStartchat(0)
-    }
+      if (!agentname) {
+        if (!defaultAgent) {
+          message.warning("No character available to chat with.")
+          return
+        }
+        setChatcha(defaultAgent)
+      }
+      return
+    } 
+    setCurrentdia(dialist[currentdiaindex + 1])
+    setCurrentdiaindex(currentdiaindex + 1)
+    if (!agentname) setChatcha('')
+    setStartchat(0)
   }
 
   const previousDia = () => {
@@ -251,7 +264,7 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
       setCurrentdia(dialist[currentdiaindex - 1])
       setCurrentdiaindex(currentdiaindex - 1)
       setStartchat(0)
-      setChatcha('')
+      if (!agentname) setChatcha('')
     }
   }
 
@@ -427,7 +440,7 @@ const handleChange = (e) => {
 }
 
  const sentinput =() => {
-  if (isSending) return
+  if (isSending || isStarting) return
 
    // 保存输入文本
   const messageText = inputtext.trim()
@@ -435,7 +448,7 @@ const handleChange = (e) => {
   if (!messageText) return
 
   // guard for must have character selected
-  if (!chatcha){
+  if (!activeAgent){
     message.warning("Please choose a character first.")
     return
   }
@@ -458,7 +471,7 @@ const handleChange = (e) => {
   setInputtext('')
   
   let datain = {
-    agent:chatcha, 
+    agent:activeAgent, 
     response:messageText,
     event_index:currenteventindex,
     storyname: storyname,
@@ -474,7 +487,7 @@ const handleChange = (e) => {
       // 添加AI回复到历史记录
       const aiMessage = {
         type: 'ai',
-        speaker: chatcha,
+        speaker: activeAgent,
         content: response.data.response,
         timestamp: new Date()
       }
@@ -488,7 +501,7 @@ const handleChange = (e) => {
  }
 
   const freechat = () =>{
-    if (startchat === 1 && chatcha !=='') {
+    if (chatMode && activeAgent) {
       return(
         <div style={{ position: 'relative', background: 'rgba(255, 255, 255, 0.95)', padding: '10px', borderRadius: '10px' }}>
           <TextArea 
@@ -499,6 +512,7 @@ const handleChange = (e) => {
             onChange={handleChange}
             onPressEnter={(e) => {
               if (e.shiftKey) return
+              if (!conversationId) return
               e.preventDefault()
               sentinput()
             }}
@@ -510,20 +524,15 @@ const handleChange = (e) => {
           <Button 
             onClick={sentinput} 
             shape="round" 
-            disabled={!conversationId || !chatcha || isSending}
+            disabled={!conversationId || !activeAgent || isSending || isStarting}
             icon= {<SendOutlined rotate={270} />}
           />
           </Col>
           </Row>
         </div>
       )
-    } else if (startchat === 1 && chatcha === '') {
-      return agentname ? null : (
-        <div >
-          <p className='Dialogue-speaker-name'>Please choose a character to chat with.</p>
-        </div>
-      )
-    }
+    } 
+    return null
   }
 
 
@@ -563,7 +572,7 @@ const handleChange = (e) => {
                     maxHeight: '60vh',
                     overflowY: 'auto',
                     padding: '20px',
-                    paddingBottom: startchat === 1 && chatcha !== '' ? '200px' : '20px'
+                    paddingBottom: (chatMode && activeAgent) ? 'calc(140px + env(safe-area-inset-bottom, 0px))' : '20px'
                   }}
                 >
                   {renderChatHistory()}
