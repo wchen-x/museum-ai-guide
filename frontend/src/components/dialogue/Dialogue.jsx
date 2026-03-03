@@ -35,6 +35,12 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
 
   const othercha = charlist.filter(c => c !== maincharacter)
   const activeAgent = agentname || chatcha
+
+  const agentInfo = (activeAgent && charinfo?.[activeAgent]) || {}
+  const agentSummary = agentInfo.summary || agentInfo.description || agentInfo.objective || ""
+  const agentKeywords = agentInfo.keywords || ""
+  const agentPic = agentInfo.piclink || ""
+
   const chatMode = startchat === 1 || !!agentname
   const defaultAgent = agentname || othercha[0] || "";
 
@@ -543,7 +549,7 @@ const handleChange = (e) => {
           <Col span={6} >
            <div className='hide-bubble'>
             <div className='Dialogue-avatar-place'>
-            {!agentname && othercha.map((cha) => (
+            {othercha.map((cha) => (
               <Col key={cha} xs={16} sm={16} lg={16}>
                 <Row className="Dialogue-avatar-holder">
                   {matchavatar(cha, currentdia?.speaker,maincharacter)}
@@ -561,7 +567,7 @@ const handleChange = (e) => {
               </Col>
             ))}
             </div>
-            </div>
+          </div>
           </Col>
           <Col span={18}>
             <Row>

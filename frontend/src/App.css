@@ -332,8 +332,19 @@ menu:hover {
 .Dialogue-speaker-name {
   color: #ffffff;
   font-weight: 600;
-  margin-left: 20px;
+  margin-left: 0;
+  text-align: center;
   text-shadow: 0 2px #282c34, 2px 0 #282c34, -2px 0 #282c34, 0 -2px #282c34;
+
+  max-width: 140px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  line-height: 1.2;
+  font-size: 12px;     
 }
 
 .Dialogue-content-holder {
