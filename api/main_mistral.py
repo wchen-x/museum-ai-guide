@@ -51,7 +51,7 @@ def clean_text(s: str) -> str:
     # cleaning up the text - removing "**", "*", etc.
     if not s:
         return ""
-    s = s.replace("**", "").replace("__", "").replace("`", "")
+    s = s.replace("**", "").replace("*", "").replace("__", "").replace("`", "")
     s = re.sub(r"[ \t]+", " ", s).strip()
     return s
 
