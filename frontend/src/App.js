@@ -20,15 +20,13 @@ function App () {
   } = theme.useToken()
   return (
     <Router>
-      <Layout>
-        <NavBar></NavBar>
-        <Content
+      <Layout style={{ height: "100vh", overflow: "hidden"}}>
+        <NavBar />
+        <Content className="page-content"
           style={{
-            margin: '0px 0px',
-            padding: 0,
-            minHeight: 650,
+            overflowY: "auto",
+            paddingTop: 56,
             background: colorBgContainer,
-            overflow: 'auto',
           }}>
           <div>
             <Routes>

@@ -231,6 +231,10 @@ menu:hover {
   margin-right: 15px;
   margin-bottom: 15px;
   color: #282c34 !important;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .Dialogue-speaker-content {
   margin-top: 15px;
@@ -248,8 +252,8 @@ menu:hover {
   position: relative;
   margin-left: 10px;
   margin-right: 20px;
-  max-height: 15vh;
-  overflow: scroll;
+  max-height: none;
+  overflow: visible;
 }
 .Dialogue-bubble-border-left::before,
 .Dialogue-bubble-border-left::after {
@@ -277,11 +281,11 @@ menu:hover {
   position: relative;
   margin-left: 10px;
   margin-right: 20px;
-  max-height: 15vh;
-  overflow: scroll;
+  max-height: none;
+  overflow: visible;
 }
-.Dialogue-bubble-border-right ::before,
-.Dialogue-bubble-border-right ::after {
+.Dialogue-bubble-border-right::before,
+.Dialogue-bubble-border-right::after {
   position: absolute;
   top: 15px;
   right: -21px;
@@ -400,6 +404,12 @@ menu:hover {
 .navbar-background{
   background-color: #161A1D;
   font-weight: bold;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  z-index: 1000;
 }
 
 .uploadbutton{
