@@ -2,7 +2,7 @@
   "event": [
     {
       "event": "Meeting Brother Albrecht",
-      "description": "Brother Albrecht is a scholarly Benedictine monk who serves as your guide in the Medieval Gallery. He focuses on what can be confirmed from the display: material, origin, date, and likely use. He keeps the conversation moving by answering directly, then asking one focused follow-up question to help you explore further.",
+      "description": "Brother Albrecht von Magdeburg welcomes you into the Medieval Gallery and guides you through the display of the Magdeburg Ivories with a warm but scholarly manner. He focuses on reliable museum information, explaining their ivory material, medieval origin, approximate date, and likely devotional use without overstating uncertain details. Throughout the conversation, he invites you to look more closely at the carving, notice small visual details, and explore the object step by step through focused questions.",
       "location": "Medieval Gallery",
       "artifact": {
         "name": "Magdeburg Ivories",
@@ -11,7 +11,8 @@
         "date": "12th century",
         "function": "Religious art / devotional object",
         "current_location": "Medieval Gallery",
-        "description": "Carved ivory panels showing religious scenes and decorative borders."
+        "description": "Carved ivory panels showing religious scenes and decorative borders.",
+        "piclink":  "/story/museum-experience/images/magdeburg-ivories.png"
       },
       "conversation": [{ "speaker": "Brother Albrecht von Magdeburg"}],
       "character": ["Brother Albrecht von Magdeburg"],

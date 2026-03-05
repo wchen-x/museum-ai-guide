@@ -74,17 +74,43 @@ export default function Events () {
     <div className="Events">
       <div style={sectionStyle}>
         {currentevent.event && (
-          <div className='black-bubble'>
-            <Title level={4}
-              style={{ marginLeft: 60, marginTop: 10, marginBottom: 10, }}
-              className='Event-text'>
-              {currentevent.event}
-            </Title>
-            <Title level={5}
-              style={{ marginLeft: 60, marginRight: 60, marginBottom: 20, marginTop: 10, }}
-              className='Event-text'>
-              {currentevent.description}
-            </Title>
+          <div style={{
+            display: 'flex',
+            gap: '24px',
+            alignItems: 'stretch',
+            margin: '20px 40px',
+            }}
+          >
+            <div className='black-bubble' style={{ flex: 1.6, margin: 0}}>
+              <Title level={4}
+                style={{ marginLeft: 60, marginTop: 10, marginBottom: 10, }}
+                className='Event-text'>
+                {currentevent.event}
+              </Title>
+              <Title level={5}
+                style={{ marginLeft: 60, marginRight: 60, marginBottom: 20, marginTop: 10, }}
+                className='Event-text'
+              >
+                {currentevent.description}
+              </Title>
+            </div>
+            
+            {currentevent.artifact?.piclink && (
+              <div className='black-bubble' style={{ flex: 1.6, margin: 0, padding: 12 }}>
+                <div style={{ borderRadius: 40, overflow: 'hidden' }}>
+                  <img
+                    src={currentevent.artifact.piclink}
+                    alt={currentevent.artifact.name || 'artifact'}
+                    style={{
+                        width: '100%',
+                        height: 220,
+                        objectFit: 'cover',
+                        display: 'block',
+                    }}
+                  />
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -94,10 +120,11 @@ export default function Events () {
             dialist={currentdialogue} 
             maincharacter={maincharacter} 
             voicelink={currentevent.voicelink} 
-            charinfo={currentevent.charinfo} 
+            charinfo={mergedCharinfo} 
             charlist={mergedCharlist}
             storyname={storyname}
             agentname={state?.agentname}
+            eventData={currentevent}
           />
         </div>
       </div>
