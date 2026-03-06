@@ -81,14 +81,14 @@ export default function Events () {
             margin: '20px 40px',
             }}
           >
-            <div className='black-bubble' style={{ flex: 1.6, margin: 0}}>
+            <div className='black-bubble' style={{ flex: 2.2, margin: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
               <Title level={4}
-                style={{ marginLeft: 60, marginTop: 10, marginBottom: 10, }}
+                style={{ marginLeft: 60, marginTop: 0, marginBottom: 10, }}
                 className='Event-text'>
                 {currentevent.event}
               </Title>
               <Title level={5}
-                style={{ marginLeft: 60, marginRight: 60, marginBottom: 20, marginTop: 10, }}
+                style={{ marginLeft: 60, marginRight: 60, marginBottom: 0, marginTop: 0, }}
                 className='Event-text'
               >
                 {currentevent.description}
@@ -96,14 +96,14 @@ export default function Events () {
             </div>
             
             {currentevent.artifact?.piclink && (
-              <div className='black-bubble' style={{ flex: 1.6, margin: 0, padding: 12 }}>
-                <div style={{ borderRadius: 40, overflow: 'hidden' }}>
+              <div className='black-bubble' style={{ flex: 1.0, margin: 0, padding: 12, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                <div style={{ borderRadius: 40, overflow: 'hidden', width: '100%', aspectRatio: '16/9' }}>
                   <img
                     src={currentevent.artifact.piclink}
                     alt={currentevent.artifact.name || 'artifact'}
                     style={{
                         width: '100%',
-                        height: 220,
+                        height: '1005',
                         objectFit: 'cover',
                         display: 'block',
                     }}
