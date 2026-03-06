@@ -28,23 +28,27 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
   // 聊天历史记录
   const [chatHistory, setChatHistory] = useState([])
   const chatContainerRef = useRef(null)
+  const voicesRef= useRef(null)
   // storing conversationID
   const [conversationId, setConversationId] = useState(null)
   const [isSending, setIsSending] = useState(false)
   const [isStarting, setIsStarting] = useState(false)
 
+  const [ttsEnabled, setTtsEnabled] = useState(true)
+  const lastAutoSpokenRef = useRef(-1)
+
   const othercha = charlist.filter(c => c !== maincharacter)
   const activeAgent = agentname || chatcha
 
-  const agentInfo = (activeAgent && charinfo?.[activeAgent]) || {}
-  const agentSummary = agentInfo.summary || agentInfo.description || agentInfo.objective || ""
-  const agentKeywords = agentInfo.keywords || ""
-  const agentPic = agentInfo.piclink || ""
+  //const agentInfo = (activeAgent && charinfo?.[activeAgent]) || {}
+  //const agentSummary = agentInfo.summary || agentInfo.description || agentInfo.objective || ""
+  //const agentKeywords = agentInfo.keywords || ""
+  //const agentPic = agentInfo.piclink || ""
 
   // artifact image
-  const artifactImage = eventData?.artifact?.piclink || ""
-  const eventTitle = eventData?.event || ""
-  const eventDescription = eventData?.description || ""
+  //const artifactImage = eventData?.artifact?.piclink || ""
+  //const eventTitle = eventData?.event || ""
+  //const eventDescription = eventData?.description || ""
 
   const chatMode = startchat === 1 || !!agentname
   const defaultAgent = agentname || othercha[0] || "";
@@ -135,6 +139,66 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
       .finally(() => setIsStarting(false))
   },[activeAgent, storyname, currenteventindex, maincharacter])
 
+  useEffect(() => {
+    if (!("speechSynthesis" in window)) return
+    const synth = window.speechSynthesis
+
+    const loadVoices = () => {
+      voicesRef.current = synth.getVoices() || []
+    }
+
+    loadVoices()
+    synth.onvoiceschanged = loadVoices
+
+    return () => {
+      synth.onvoiceschanged = null
+    }
+  }, [])
+
+  const stopSpeak = () => {
+    if (!("speechSynthesis" in window)) return
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.resume?.()
+  }
+
+  const speak = (text) => {
+    if (!text) return
+    if (!("speechSynthesis" in window)) {
+      message.warning("Text-to-speech not supported in this browser.")
+      return
+    }
+
+    const synth = window.speechSynthesis
+    synth.cancel()
+    synth.resume?.()
+
+    const u = new SpeechSynthesisUtterance(String(text))
+    u.rate = 1
+    u.pitch = 1
+    u.volume = 1
+
+    const voices = voicesRef.current || []
+    const v = voices.find((vv) => /en-GB/i.test(vv.lang)) || voices.find((vv) => /en/i.test(vv.lang))
+    if (v) u.voice = v
+
+    setTimeout(() => {
+      synth.resume?.()
+      synth.speak(u)
+    }, 50)
+  }
+
+  useEffect(() => {
+    if (!ttsEnabled) return
+    if (!chatHistory.length) return
+
+    const lastIndex = chatHistory.length - 1
+    const last = chatHistory[lastIndex]
+    if (!last || last.type !== "ai") return
+    if (lastAutoSpokenRef.current === lastIndex) return
+
+    lastAutoSpokenRef.current = lastIndex
+    speak(last.content)
+  }, [chatHistory, ttsEnabled])
 
   //console.log(dialist)
   //console.log(avatardict)
@@ -282,40 +346,41 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
   // 渲染聊天历史记录
   const renderChatHistory = () => {
     return chatHistory.map((item, index) => {
-      if (item.type === 'dialogue') {
-        // 渲染历史对话消息
-        const isMainCharacter = item.speaker === maincharacter
-        return (
-          <div key={`dialogue-${index}`} style={{ marginBottom: '15px' }}>
-            {isMainCharacter ? (
-              <div className="Dialogue-bubble-border-right">
-                <p className="Dialogue-speaker-content">{item.speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
-                <p className="Dialogue-content">{item.content}</p>
-              </div>
-            ) : (
-              <div className="Dialogue-bubble-border-left">
-                <p className="Dialogue-speaker-content">{item.speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
-                <p className="Dialogue-content">{item.content}</p>
-              </div>
+      const isRight = item.speaker === maincharacter || item.type === "user"
+      const bubbleClass = isRight ? "Dialogue-bubble-border-right" : "Dialogue-bubble-border-left"
+      const canSpeak = item.type === "dialogue" || item.type === "ai"
+      return (
+        <div key={`${item.type}-${index}`} style={{ marginBottom: "15px" }} className={bubbleClass}>
+            <p className="Dialogue-speaker-content">
+              {item.speaker}:{'\u00A0\u00A0\u00A0'}
+
+              {canSpeak && (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                <SoundTwoTone
+                  twoToneColor="#282c34"
+                  style={{ cursor: "pointer" }}
+                  onMouseDown={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    setTtsEnabled(true)
+                    speak(String(item.content || ""))
+                  }}
+                />
+                <CloseOutlined
+                  style={{ cursor: "pointer" }}
+                  onMouseDown={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    stopSpeak()
+                  }}
+                />
+              </span>
             )}
-          </div>
-        )
-      } else if (item.type === 'user') {
-        return (
-          <div key={`user-${index}`} style={{ marginBottom: '15px' }} className="Dialogue-bubble-border-right">
-            <p className="Dialogue-speaker-content">{item.speaker}:</p>
-            <p className="Dialogue-content">{item.content}</p>
-          </div>
-        )
-      } else if (item.type === 'ai') {
-        return (
-          <div key={`ai-${index}`} style={{ marginBottom: '15px' }} className="Dialogue-bubble-border-left">
-            <p className="Dialogue-speaker-content">{item.speaker}:</p>
-            <p className="Dialogue-content">{item.content}</p>
-          </div>
-        )
-      }
-      return null
+          </p>
+
+          <p className="Dialogue-content">{item.content}</p>
+        </div>
+      )
     })
   }
 
@@ -390,7 +455,17 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
     if (startchat===0 && displaySpeaker === maincharacter) {
       return (
         <div className="Dialogue-bubble-border-right">
-          <p className="Dialogue-speaker-content">{displaySpeaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
+          <p className="Dialogue-speaker-content">{displaySpeaker}:{'\u00A0\u00A0\u00A0'}
+            <SoundTwoTone
+              twoToneColor="#282c34"
+              style={{ cursor: "pointer" }}
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                speak(displayContent)
+              }}
+            />
+            </p>
           <p className="Dialogue-content">{displayContent}</p>
           {!content && playaudio(voicelink?.[currentdiaindex])}
         </div>
@@ -398,7 +473,17 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
     } else if (startchat===0 && !(displaySpeaker === maincharacter)){
       return (
         <div className="Dialogue-bubble-border-left">
-          <p className="Dialogue-speaker-content">{displaySpeaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
+          <p className="Dialogue-speaker-content">{displaySpeaker}:{'\u00A0\u00A0\u00A0'}
+            <SoundTwoTone
+              twoToneColor="#282c34"
+              style={{ cursor: "pointer" }}
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                speak(displayContent)
+              }}
+            />
+          </p>
           <p className="Dialogue-content">{displayContent}</p>
           {!content && playaudio(voicelink?.[currentdiaindex])}
         </div>
@@ -706,4 +791,3 @@ const handleChange = (e) => {
     )
   }
 }
-

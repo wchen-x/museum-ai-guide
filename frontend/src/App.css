@@ -375,8 +375,9 @@ menu:hover {
   margin-left: 8%;
   margin-right: 8%;
   margin-top: 0.5%;
-  max-height: 25vh;
-  overflow: scroll;
+  max-height: none;
+  height: auto;
+  overflow: visible;
 }
 
 .chatsendbutton{
