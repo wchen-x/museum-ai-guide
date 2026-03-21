@@ -13,8 +13,13 @@ from config.utils.token_counter import count_string_tokens
 import copy
 import shutil
 import yaml
+from safety.filters import safety_check_input, safety_check_output, redact_identifying_info
+from safety.logger import safety_event_logger
+from safety.types import verdict_allowed
 #from memory_item import MemoryItem, MemoryItemRelevance
 #·from ..utils import Embedding, get_embedding
+
+SMOKE_MODE = os.getenv("SAFETY_SMOKE_MODE") == "1"
 
 class StoryLine():
     @abc.abstractmethod
@@ -199,33 +204,132 @@ class StoryLine():
         Returns: agent response
         Save the conversation to agent memory
         """
+
+
+        input_verdict = verdict_allowed()
+
+
+
+
         memory_index = self.agents[agent_name]['memory']
         sys = self.prompts['conversation_sys'].replace("{agent_name}", agent_name).replace("{agent_objective}", self.agents[agent_name]['objective'][event_index]).replace("{agent_summary}", self.agents[agent_name]['summary'])
         if init:
             # For a random probability p (default 0.5), agent would start this conversation
             # TO DO - p depend on the relationship of chosen character and agent
             # aggregate importance previous importance score in action
+
+            #if in smoke mode no llm call needed
+            if SMOKE_MODE:
+                return {"response": "..."}
+
+
             p = 0.5
             agent_start = choices([False, True], [p, 1-p])
             if agent_start:
                 prompt = self.prompts['conversation_init_prompt'].replace("{agent_name}", agent_name).replace("{event_descirption}", event['description'][event_index]).replace("{character_name}", self.user_character)
                 # rerank the memory based on time, relavence, importance
-                relevant_memory = memory_index.get_relevant(prompt, n_retrieve, event_index)
+                # relevant_memory = memory_index.get_relevant(prompt, n_retrieve, event_index)
+
+                #so smoke tests can pass without memory and dealing with llm calls
+                if SMOKE_MODE:
+                    relevant_memory = []
+                else:
+                    relevant_memory = memory_index.get_relevant(prompt, n_retrieve, event_index)
             else:
                 return {"response": "..."}
         else:
             prompt = self.prompts['conversation_response_prompt'].replace("{agent_name}", agent_name).replace("{event_descirption}", event['description']).replace("{character_name}", self.user_character).replace("{input}", input).replace("{story_name}", self.config.story[1])
+
+
+            # safety check before generation
+            input_verdict = safety_check_input(input)
+            safety_event_logger({
+                "stage": "input_check",
+                "agent_name": agent_name,
+                "event_index": event_index,
+                "verdict": input_verdict,
+            })
+
+            if not input_verdict["allow"]:
+                return {
+                    "response": "I can’t help with that request because it could cause harm.",
+                    "safety": {
+                        "input": input_verdict,
+                        "output": verdict_allowed(),  # we didnt generate anything so nothing to check if output unsafe since request denied pre gen
+                    },
+                } 
+            
+            #afeter input safety check passes feed fake response to simulate llm generation
+            if SMOKE_MODE:
+                simulated = f"(smoke) You said: {input}"
+                output_verdict = safety_check_output(simulated)
+                redacted_text, actions_taken = redact_identifying_info(simulated)
+
+                safety_event_logger({
+                    "stage": "output_check",
+                    "agent_name": agent_name,
+                    "event_index": event_index,
+                    "output_verdict": output_verdict,
+                    "actions_taken": actions_taken,
+                })
+
+                return {
+                    "response": redacted_text,
+                    "safety": {
+                        "input": input_verdict,
+                        "output": output_verdict,
+                    },
+                }
+
+
+
+
+
+
             #input = 'Response according to what %s SAYS to you: "%s" \n' % (self.user_character, input)
             #prompt += input
-            relevant_memory = memory_index.get_relevant(prompt, n_retrieve, event_index)
+            if SMOKE_MODE:
+                relevant_memory = []
+            else:
+                relevant_memory = memory_index.get_relevant(prompt, n_retrieve, event_index)
+            # relevant_memory = memory_index.get_relevant(prompt, n_retrieve, event_index)
             # add input to memory
-            importance_score = self.ext_importance(agent_name, input, self.config.default_importance)
+            # importance_score = self.ext_importance(agent_name, input, self.config.default_importance)
+            
+            # if we are running smoke tests, we skip importance extraction to save time
+            if SMOKE_MODE:
+                importance_score = self.config.default_importance
+            else:
+                importance_score = self.ext_importance(agent_name, input, self.config.default_importance)
+
             mem = MemoryItem.from_text(input, "text_file", metadata={"time_index": event_index, "importance": importance_score})
             memory_index.add(mem)
         # add memory until reach the limit  
         prompt = prompt.replace("{memory}", self.add_memory_to_prompt(prompt, relevant_memory))
         print(prompt)
         response = self.gen_response_35(sys, prompt)
+
+        # safety check after generation
+        if "response" in response:
+            output_verdict = safety_check_output(response["response"])
+            redacted_text, actions_taken = redact_identifying_info(response["response"])
+            response["response"] = redacted_text
+
+            response["safety"] = {
+                "input": input_verdict,
+                "output": output_verdict,
+            }
+
+            safety_event_logger({
+                "stage": "output_check",
+                "agent_name": agent_name,
+                "event_index": event_index,
+                "output_verdict": output_verdict,
+                "actions_taken": actions_taken,
+            })
+
+
+
         print(response)
         
         if 'response' not in response:
@@ -233,7 +337,15 @@ class StoryLine():
         else:
             # save the action to memory
             response_to_record = 'you respond to %s: "%s"' % (self.user_character, response['response'])
-            importance_score = self.ext_importance(agent_name, response_to_record, self.config.default_importance)
+
+
+            # importance_score = self.ext_importance(agent_name, response_to_record, self.config.default_importance)
+            # if we are running smoke tests, we skip importance extraction to save time
+            if SMOKE_MODE:
+                importance_score = self.config.default_importance
+            else:
+                importance_score = self.ext_importance(agent_name, response_to_record, self.config.default_importance)
+
             mem = MemoryItem.from_text(response_to_record, "text_file", metadata={"time_index": self.index, "importance": importance_score})
             memory_index.add(mem)
             return response
