@@ -124,7 +124,6 @@ export default function Events () {
             charlist={mergedCharlist}
             storyname={storyname}
             agentname={state?.agentname}
-            eventData={currentevent}
           />
         </div>
       </div>

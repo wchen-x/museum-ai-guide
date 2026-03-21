@@ -16,7 +16,7 @@ import { Typography, message, Row, Col, Button, Avatar, Space, Input } from 'ant
 const { Text } = Typography
 const { TextArea } = Input;
 
-export default function Dialogue({ currenteventindex, dialist, maincharacter, voicelink, charinfo, charlist, storyname, agentname, eventData, }) {
+export default function Dialogue({ currenteventindex, dialist, maincharacter, voicelink, charinfo, charlist, storyname, agentname }) {
   const [dianum, setDianum] = useState(dialist.length)
   const [currentdiaindex, setCurrentdiaindex] = useState(0)
   const [currentdia, setCurrentdia] = useState(dialist[0])
@@ -39,16 +39,6 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
 
   const othercha = charlist.filter(c => c !== maincharacter)
   const activeAgent = agentname || chatcha
-
-  //const agentInfo = (activeAgent && charinfo?.[activeAgent]) || {}
-  //const agentSummary = agentInfo.summary || agentInfo.description || agentInfo.objective || ""
-  //const agentKeywords = agentInfo.keywords || ""
-  //const agentPic = agentInfo.piclink || ""
-
-  // artifact image
-  //const artifactImage = eventData?.artifact?.piclink || ""
-  //const eventTitle = eventData?.event || ""
-  //const eventDescription = eventData?.description || ""
 
   const chatMode = startchat === 1 || !!agentname
   const defaultAgent = agentname || othercha[0] || "";
@@ -567,11 +557,7 @@ const handleChange = (e) => {
   setInputtext('')
   
   let datain = {
-    agent:activeAgent, 
     response:messageText,
-    event_index:currenteventindex,
-    storyname: storyname,
-    usercharacter: maincharacter,
     conversation_id: conversationId,
   }
   axios
