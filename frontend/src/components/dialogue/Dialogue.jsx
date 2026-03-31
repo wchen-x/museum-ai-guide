@@ -11,12 +11,12 @@ import axios from 'axios'
 //import MrsBucket from '../pictures/agent/Mrs-Bucket.png'
 //import MrWillyWonka from '../pictures/agent/Mr-Willy-Wonka.png'
 
-import { Typography, message, Row, Col, Button, Avatar, Space, Input } from 'antd'
+import { Typography, message, Row, Col, Button, Avatar, Space, Input, Spin, Alert } from 'antd'
 
 const { Text } = Typography
 const { TextArea } = Input;
 
-export default function Dialogue({ currenteventindex, dialist, maincharacter, voicelink, charinfo, charlist, storyname, agentname }) {
+export default function Dialogue({ currenteventindex, dialist, maincharacter, voicelink, charinfo, charlist, storyname, agentname, layoutVariant = 'default' }) {
   const [dianum, setDianum] = useState(dialist.length)
   const [currentdiaindex, setCurrentdiaindex] = useState(0)
   const [currentdia, setCurrentdia] = useState(dialist[0])
@@ -33,6 +33,7 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
   const [conversationId, setConversationId] = useState(null)
   const [isSending, setIsSending] = useState(false)
   const [isStarting, setIsStarting] = useState(false)
+  const [systemNotice, setSystemNotice] = useState(null)
 
   const [ttsEnabled, setTtsEnabled] = useState(true)
   const lastAutoSpokenRef = useRef(-1)
@@ -68,6 +69,7 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
     }
 
     setConversationId(null)
+    setSystemNotice(null)
     //setFreeresponse('')
     //setFreevoice()
     // 初始化聊天历史：将所有对话添加到历史记录
@@ -114,17 +116,22 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
     axios
       .post('/apilocal/init-conversation', datain)
       .then((response) => {
-        //setFreeresponse(response.data.response)
-        // 添加AI初始回复到历史记录
+        const data = response.data || {}
+        if (data.safety_notice || data.warning) {
+          setSystemNotice(data.safety_notice || data.warning)
+        }
         const aiMessage = {
           type: 'ai',
           speaker: activeAgent,
-          content: response.data.response,
+          content: data.response,
           timestamp: new Date(),
         }
-        setChatHistory(prev => [...prev, aiMessage]) 
-        //setFreevoice(response.data['voicelink-response'])
-        setConversationId(response.data.conversation_id)
+        setChatHistory(prev => [...prev, aiMessage])
+        setConversationId(data.conversation_id)
+      })
+      .catch((err) => {
+        const msg = err.response?.data?.error || err.message
+        message.error(msg ? String(msg) : 'Could not start the conversation. Try again.')
       })
       .finally(() => setIsStarting(false))
   },[activeAgent, storyname, currenteventindex, maincharacter])
@@ -545,6 +552,7 @@ const handleChange = (e) => {
   }
   
   setIsSending(true)
+  setSystemNotice(null)
 
   // 添加用户消息到历史记录
   const userMessage = {
@@ -563,21 +571,23 @@ const handleChange = (e) => {
   axios
     .post('/apilocal/response', datain)
     .then(function (response) {
-      console.log(response.data)
-      //setFreeresponse(response.data.response)
-      setConversationId(response.data.conversation_id || conversationId)
-      // 添加AI回复到历史记录
+      const data = response.data || {}
+      if (data.safety_notice || data.warning) {
+        setSystemNotice(data.safety_notice || data.warning)
+      }
+      setConversationId(data.conversation_id || conversationId)
       const aiMessage = {
         type: 'ai',
         speaker: activeAgent,
-        content: response.data.response,
+        content: data.response,
         timestamp: new Date()
       }
       setChatHistory(prev => [...prev, aiMessage])
     })
     .catch(function (error) {
       console.log(error)
-      message.error("Request failed. Try again.")
+      const serverMsg = error.response?.data?.error
+      message.error(serverMsg ? String(serverMsg) : 'Request failed. Try again.')
     })
     .finally(() => setIsSending(false))
  }
@@ -585,12 +595,24 @@ const handleChange = (e) => {
   const freechat = () =>{
     if (chatMode && activeAgent) {
       return(
-        <div style={{ position: 'relative', background: 'rgba(255, 255, 255, 0.95)', padding: '10px', borderRadius: '10px' }}>
+        <div className={`Dialogue-input-panel${layoutVariant === 'museum' ? ' Dialogue-input-panel--museum' : ''}`}>
+          {systemNotice && (
+            <Alert
+              type="info"
+              showIcon
+              closable
+              onClose={() => setSystemNotice(null)}
+              message="Notice"
+              description={systemNotice}
+              className="Dialogue-system-notice"
+            />
+          )}
           <TextArea 
             value={inputtext}
             showCount 
             allowClear={true}
-            style={{height: 100,marginBottom: 24,}} 
+            className="Dialogue-input-area"
+            style={{ height: 100, marginBottom: 16 }} 
             onChange={handleChange}
             onPressEnter={(e) => {
               if (e.shiftKey) return
@@ -598,16 +620,21 @@ const handleChange = (e) => {
               e.preventDefault()
               sentinput()
             }}
+            placeholder="Type a question for the guide…"
+            disabled={isSending || isStarting}
           />
-          <Row>
-            <Col span={20}>
-            </Col>
-            <Col span={4}>
+          <Row align="middle" gutter={8}>
+            <Col flex="auto" />
+            <Col>
           <Button 
             onClick={sentinput} 
             shape="round" 
+            type="primary"
+            size="large"
+            className="Dialogue-send-btn"
             disabled={!conversationId || !activeAgent || isSending || isStarting}
             icon= {<SendOutlined rotate={270} />}
+            aria-label="Send message"
           />
           </Col>
           </Row>
@@ -617,10 +644,18 @@ const handleChange = (e) => {
     return null
   }
 
+  const rootClass = layoutVariant === 'museum' ? 'Dialogue-root Dialogue-root--museum' : 'Dialogue-root'
+
+  const chatOverlay = (isStarting || isSending) && (
+    <div className="Dialogue-loading-overlay" aria-busy="true" aria-live="polite">
+      <Spin size="large" tip={isStarting ? 'Starting conversation…' : 'Sending…'} />
+    </div>
+  )
+
 
   if (dianum !== 0) {
     return (
-      <div >
+      <div className={rootClass}>
         <Row >
           <Col span={6} >
            <div className='hide-bubble'>
@@ -648,7 +683,9 @@ const handleChange = (e) => {
           <Col span={18}>
             <Row>
               <Col span={18} className="Dialogue-content-holder">
-                <div 
+                <div className="Dialogue-chat-wrap">
+                  {chatOverlay}
+                  <div 
                   ref={chatContainerRef}
                   style={{
                     maxHeight: '60vh',
@@ -660,6 +697,7 @@ const handleChange = (e) => {
                   {renderChatHistory()}
                 </div>
                 {freechat()}
+                </div>
               </Col>
               <Col span={6}>
                 <Row className="Dialogue-avatar-holder">
@@ -679,7 +717,7 @@ const handleChange = (e) => {
                   <Button
                     type="primary"
                     shape="round"
-                    className="Dialogue-button"
+                    className="Dialogue-button Dialogue-nav-btn"
                     onClick={previousDia}>
                     <CaretUpOutlined style={{ fontSize: '15px' }} />
                   </Button>
@@ -691,7 +729,7 @@ const handleChange = (e) => {
                   <Button
                     type="primary"
                     shape="round"
-                    className="Dialogue-button"
+                    className="Dialogue-button Dialogue-nav-btn"
                     onClick={handleNextDia}>
                     <CaretDownOutlined style={{ fontSize: '15px' }} />
                   </Button>
@@ -704,7 +742,7 @@ const handleChange = (e) => {
     )
   } else if (dianum === 0) {
     return (
-      <div>
+      <div className={rootClass}>
         <Row>
           <Col span={6}>
           <div className='hide-bubble'>
@@ -732,6 +770,8 @@ const handleChange = (e) => {
           <Col span={18}>
             <Row>
               <Col span={18} className="Dialogue-content-holder">
+                <div className="Dialogue-chat-wrap">
+                  {chatOverlay}
                 <div 
                   ref={chatContainerRef}
                   style={{
@@ -745,6 +785,7 @@ const handleChange = (e) => {
                   {renderChatHistory()}
                 </div>
                 {freechat()}
+                </div>
               </Col>
               <Col span={6}>
                 <Row className="Dialogue-avatar-holder">
@@ -764,7 +805,7 @@ const handleChange = (e) => {
                   <Button
                     type="primary"
                     shape="round"
-                    className="Dialogue-button"
+                    className="Dialogue-button Dialogue-nav-btn"
                     onClick={chatstart}>
                     Chat
                   </Button>

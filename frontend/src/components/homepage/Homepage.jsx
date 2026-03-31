@@ -32,8 +32,8 @@ export default function Homepage() {
       </div>
 
       <div>
-        <Link to="/story/museum-experience" className="App-link" style={{fontSize: '18px'}} >
-          Musuem Experience
+        <Link to="/story/museum-experience/browse" className="App-link" style={{ fontSize: '18px' }} >
+          Museum experience
         </Link>
       </div>
     </div>

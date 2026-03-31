@@ -135,6 +135,13 @@ export default function Cacf () {
                 Start
               </Button>
             </Link>
+            {isMuseum && (
+              <Row style={{ marginTop: 20 }}>
+                <Link to={`/story/${storyname}/browse`} className="Cacf-browse-link">
+                  Browse the collection instead
+                </Link>
+              </Row>
+            )}
           </Row>
         </div>
       )

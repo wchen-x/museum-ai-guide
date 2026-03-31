@@ -8,6 +8,7 @@ import About from './components/homepage/About'
 import Contactus from './components/homepage/Contactus'
 import NavBar from './components/homepage/NavBar'
 import Events from './components/events/Events'
+import MuseumBrowse from './components/museum/MuseumBrowse'
 import React from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import { Layout, theme } from 'antd'
@@ -34,6 +35,7 @@ function App () {
               <Route exact path="/user-input" element={<UserInput />} />
               <Route exact path="/about" element={<About />} />
               <Route exact path="/contact" element={<Contactus />} />
+              <Route exact path="/story/:storyname/browse" element={<MuseumBrowse />} />
               <Route exact path="/story/:storyname" element={<Cacf />} />
               <Route exact path="/story/:storyname/load" element={<LoadStory />} />
               <Route exact path="/story/:storyname/init" element={<InitStory />} />

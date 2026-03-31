@@ -1,5 +1,5 @@
 {
-  "total events": 1,
+  "total events": 2,
   "current index": 0,
   "event": [
     {
@@ -15,7 +15,23 @@
         "date": "10th century (c. 962-968)",
         "function": "Religious art / devotional object",
         "current_location": "Medieval Gallery",
-        "description": "Carved ivory panels showing ..."
+        "description": "Carved ivory panels showing religious scenes and decorative borders."
+      }
+    },
+    {
+      "event": "Visitor approaches the Rosetta Stone",
+      "character": ["Brother Albrecht von Magdeburg"],
+      "location": "Egyptian Sculpture Gallery",
+      "description": "A visitor studies the trilingual inscription and how scholars used it to decipher hieroglyphs.",
+      "conversation": [],
+      "artifact": {
+        "name": "Rosetta Stone",
+        "material": "Granodiorite",
+        "origin": "Memphis (Egypt)",
+        "date": "196 BC (Ptolemaic period)",
+        "function": "Decree inscription / key to deciphering hieroglyphs",
+        "current_location": "Room 4",
+        "description": "Stele inscribed with the same decree in hieroglyphic, Demotic, and Ancient Greek."
       }
     }
   ]
