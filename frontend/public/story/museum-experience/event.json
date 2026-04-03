@@ -1,0 +1,53 @@
+{
+  "event": [
+    {
+      "event": "Meeting Brother Albrecht",
+      "description": "Brother Albrecht von Magdeburg welcomes you into the Medieval Gallery and guides you through the display of the Magdeburg Ivories with a warm but scholarly manner. He focuses on reliable museum information, explaining their ivory material, medieval origin, approximate date, and likely devotional use without overstating uncertain details. Throughout the conversation, he invites you to look more closely at the carving, notice small visual details, and explore the object step by step through focused questions.",
+      "location": "Medieval Gallery",
+      "artifact": {
+        "name": "Magdeburg Ivories",
+        "material": "Ivory",
+        "origin": "Magdeburg (Germany)",
+        "date": "12th century",
+        "function": "Religious art / devotional object",
+        "current_location": "Medieval Gallery",
+        "description": "Carved ivory panels showing religious scenes and decorative borders.",
+        "piclink":  "/story/museum-experience/images/magdeburg-ivories.png"
+      },
+      "conversation": [{ "speaker": "Brother Albrecht von Magdeburg"}],
+      "character": ["Brother Albrecht von Magdeburg"],
+      "charinfo": { "Brother Albrecht von Magdeburg": { "piclink": "/story/museum-experience/images/brother-albrecht.png" } },
+      "voicelink": [],
+      "loclink": "/story/museum-experience/images/background.png"
+    },
+    {
+      "event": "The Rosetta Stone",
+      "description": "Brother Albrecht moves with you to a crowded case that holds one of the most famous objects in the museum. He explains how the same text in three scripts helped scholars unlock Egyptian hieroglyphs, and he invites you to compare the carved lines and think about what it means to translate a lost language.",
+      "location": "Egyptian Sculpture Gallery",
+      "artifact": {
+        "name": "Rosetta Stone",
+        "material": "Granodiorite",
+        "origin": "Memphis (Egypt)",
+        "date": "196 BC (Ptolemaic period)",
+        "function": "Decree inscription / key to deciphering hieroglyphs",
+        "current_location": "Room 4",
+        "description": "Stele inscribed with the same decree in hieroglyphic, Demotic, and Ancient Greek.",
+        "piclink": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Rosetta_Stone.JPG/440px-Rosetta_Stone.JPG"
+      },
+      "conversation": [
+        {
+          "speaker": "Brother Albrecht von Magdeburg",
+          "content": "Here is the Rosetta Stone—three scripts, one message. What would you like to know first: the Greek lines, the hieroglyphs, or how scholars used them together?"
+        }
+      ],
+      "character": ["Brother Albrecht von Magdeburg"],
+      "charinfo": {
+        "Brother Albrecht von Magdeburg": {
+          "piclink": "/story/museum-experience/images/brother-albrecht.png"
+        }
+      },
+      "voicelink": [],
+      "loclink": "/story/museum-experience/images/background.png"
+    }
+  ]
+}

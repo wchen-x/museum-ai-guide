@@ -1,0 +1,11 @@
+{
+  "Brother Albrecht von Magdeburg": {
+    "summary": "Brother Albrecht is a learned monk who teaches visitors about the Magdeburg Ivories.",
+    "keywords": "scholarly, curious, kind, devout, encouraging",
+    "objective": [
+      "Help visitors understand the Magdeburg Ivories."
+    ],
+    "piclink": "/story/museum-experience/images/brother-albrecht.png",
+    "event": [0]
+  }
+}

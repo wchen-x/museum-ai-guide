@@ -11,23 +11,38 @@ import axios from 'axios'
 //import MrsBucket from '../pictures/agent/Mrs-Bucket.png'
 //import MrWillyWonka from '../pictures/agent/Mr-Willy-Wonka.png'
 
-import { Typography, message, Row, Col, Button, Avatar, Space, Input } from 'antd'
+import { Typography, message, Row, Col, Button, Avatar, Space, Input, Spin, Alert } from 'antd'
 
 const { Text } = Typography
 const { TextArea } = Input;
 
-export default function Dialogue({ currenteventindex,dialist, maincharacter, voicelink, charinfo, charlist, storyname }) {
+export default function Dialogue({ currenteventindex, dialist, maincharacter, voicelink, charinfo, charlist, storyname, agentname, layoutVariant = 'default' }) {
   const [dianum, setDianum] = useState(dialist.length)
   const [currentdiaindex, setCurrentdiaindex] = useState(0)
   const [currentdia, setCurrentdia] = useState(dialist[0])
   const [startchat, setStartchat] =  useState(0)
   const [chatcha, setChatcha] = useState('')
-  const [freeresponse,setFreeresponse] = useState('')
-  const [freevoice,setFreevoice] = useState()
+  //const [freeresponse,setFreeresponse] = useState('')
+  //const [freevoice,setFreevoice] = useState()
   const [inputtext, setInputtext] = useState('')
   // 聊天历史记录
   const [chatHistory, setChatHistory] = useState([])
   const chatContainerRef = useRef(null)
+  const voicesRef= useRef(null)
+  // storing conversationID
+  const [conversationId, setConversationId] = useState(null)
+  const [isSending, setIsSending] = useState(false)
+  const [isStarting, setIsStarting] = useState(false)
+  const [systemNotice, setSystemNotice] = useState(null)
+
+  const [ttsEnabled, setTtsEnabled] = useState(true)
+  const lastAutoSpokenRef = useRef(-1)
+
+  const othercha = charlist.filter(c => c !== maincharacter)
+  const activeAgent = agentname || chatcha
+
+  const chatMode = startchat === 1 || !!agentname
+  const defaultAgent = agentname || othercha[0] || "";
 
 //  useEffect(() => {
 //  if (typeof voicelink === 'undefined') {
@@ -40,12 +55,23 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
 
   useEffect(() => {
     setCurrentdiaindex(0)
-    setCurrentdia(dialist[currentdiaindex])
+    setCurrentdia(dialist[0])
     setDianum(dialist.length)
-    setStartchat(0)
-    setChatcha('')
-    setFreeresponse('')
-    setFreevoice()
+
+    // musuem: jump straight into chat with selected agent
+    if (agentname) {
+      setStartchat(1)
+      setChatcha(agentname)
+    }
+    else {
+      setStartchat(0)
+      setChatcha('')
+    }
+
+    setConversationId(null)
+    setSystemNotice(null)
+    //setFreeresponse('')
+    //setFreevoice()
     // 初始化聊天历史：将所有对话添加到历史记录
     const initialHistory = dialist.map((dia, index) => ({
       type: 'dialogue',
@@ -55,49 +81,121 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
       index: index
     }))
     setChatHistory(initialHistory)
-  }, [dialist])
+  }, [dialist, agentname])
 
   useEffect(() => {
     setCurrentdia(dialist[currentdiaindex])
-    setFreeresponse('')
-    setFreevoice()
-  }, [currentdiaindex])
+    //setFreeresponse('')
+    //setFreevoice()
+  }, [currentdiaindex, dialist])
 
   // 自动滚动到底部
   useEffect(() => {
-    if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight
-    }
-  }, [chatHistory, freeresponse])
+    const el = chatContainerRef.current
+    if (!el) return
+
+    requestAnimationFrame(() => {
+      el.scrollTop = el.scrollHeight
+    })
+  }, [chatHistory])
 
   useEffect(() => {
-    setFreeresponse('')
-    var datain = {
-      agent: chatcha,
-      event_index:currenteventindex,
-      storyname: storyname,
+    if (!activeAgent) return
+
+    setConversationId(null)
+    setIsSending(false)
+    setIsStarting(true)
+
+    const datain = {
+      agent: activeAgent,
+      event_index: currenteventindex,
+      storyname,
       usercharacter: maincharacter,
     }
-    if (chatcha.length>0){
+
     axios
       .post('/apilocal/init-conversation', datain)
-      .then(function (response) {
-        setFreeresponse(response.data.response)
-        // 添加AI初始回复到历史记录
+      .then((response) => {
+        const data = response.data || {}
+        if (data.safety_notice || data.warning) {
+          setSystemNotice(data.safety_notice || data.warning)
+        }
         const aiMessage = {
           type: 'ai',
-          speaker: chatcha,
-          content: response.data.response,
-          timestamp: new Date()
+          speaker: activeAgent,
+          content: data.response,
+          timestamp: new Date(),
         }
         setChatHistory(prev => [...prev, aiMessage])
-        //setFreevoice(response.data['voicelink-response'])
+        setConversationId(data.conversation_id)
       })
-      .catch(function (error) {
-        console.log(error)
-      })}
-  },[chatcha, storyname, maincharacter])
+      .catch((err) => {
+        const msg = err.response?.data?.error || err.message
+        message.error(msg ? String(msg) : 'Could not start the conversation. Try again.')
+      })
+      .finally(() => setIsStarting(false))
+  },[activeAgent, storyname, currenteventindex, maincharacter])
 
+  useEffect(() => {
+    if (!("speechSynthesis" in window)) return
+    const synth = window.speechSynthesis
+
+    const loadVoices = () => {
+      voicesRef.current = synth.getVoices() || []
+    }
+
+    loadVoices()
+    synth.onvoiceschanged = loadVoices
+
+    return () => {
+      synth.onvoiceschanged = null
+    }
+  }, [])
+
+  const stopSpeak = () => {
+    if (!("speechSynthesis" in window)) return
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.resume?.()
+  }
+
+  const speak = (text) => {
+    if (!text) return
+    if (!("speechSynthesis" in window)) {
+      message.warning("Text-to-speech not supported in this browser.")
+      return
+    }
+
+    const synth = window.speechSynthesis
+    synth.cancel()
+    synth.resume?.()
+
+    const u = new SpeechSynthesisUtterance(String(text))
+    u.rate = 1
+    u.pitch = 1
+    u.volume = 1
+
+    const voices = voicesRef.current || []
+    const v = voices.find((vv) => /en-GB/i.test(vv.lang)) || voices.find((vv) => /en/i.test(vv.lang))
+    if (v) u.voice = v
+
+    setTimeout(() => {
+      synth.resume?.()
+      synth.speak(u)
+    }, 50)
+  }
+
+  useEffect(() => {
+    if (!ttsEnabled) return
+    if (!chatHistory.length) return
+
+    const lastIndex = chatHistory.length - 1
+    const last = chatHistory[lastIndex]
+    if (!last || last.type !== "ai") return
+    if (lastAutoSpokenRef.current === lastIndex) return
+
+    lastAutoSpokenRef.current = lastIndex
+    speak(last.content)
+  }, [chatHistory, ttsEnabled])
 
   //console.log(dialist)
   //console.log(avatardict)
@@ -114,12 +212,6 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
   //console.log( diamaincha)
   //console.log(charlink[charlist.indexOf( diamaincha[0])])
 
-  var othercha =[]
-  for (let j =0; j < charlist.length; j++) {
-    if(charlist[j] !== maincharacter){
-      othercha.push(charlist[j])
-    }
-  }
   //console.log(othercha)
 
   //console.log(avatardict)
@@ -145,13 +237,14 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
             />
           </div>
         )
-      }else if (startchat === 1 && chatcha===''&&!(name===player)){
+      }
+      else if (startchat === 1 && chatcha===''&&!(name===player)){
         return (
           <div>
             <Avatar
               src={charinfo[name]['piclink']}
               size={48}
-              onClick={() => (setChatcha(name))} 
+              onClick={agentname ? undefined : () => setChatcha(name)}
               className="Dialogue-avatar-else"
             />
           </div>
@@ -166,7 +259,8 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
             />
           </div>
         )
-      }else if (startchat === 1 && chatcha === name){
+      }
+      else if (startchat === 1 && chatcha === name){
         return (
           <div>
             <Avatar
@@ -182,7 +276,7 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
             <Avatar
               src={charinfo[name]['piclink']}
               size={48}
-              onClick={() => (setChatcha(name))} 
+              onClick={agentname ? undefined : () => (setChatcha(name))} 
               className="Dialogue-avatar-else"
             />
           </div>
@@ -205,21 +299,34 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
   //console.log(freeresponse)
 
   const chatstart = () =>{
-    setChatcha('')
     setStartchat(1)
+    if (!agentname) {
+      if (!defaultAgent) {
+        message.warning("No character available to chat with.")
+        return
+      }
+      setChatcha(defaultAgent)
+    }
   }
 
   const handleNextDia = () => {
-    if (currentdiaindex === dianum-1) {
-      message.info('Let\'s chat')
+    const atLastSlide = currentdiaindex >= dianum - 1
+    if (atLastSlide) {
+      message.info("Let's chat")
       setStartchat(1)
-      setChatcha('')
-    } else {
-      setCurrentdia(dialist[currentdiaindex + 1])
-      setCurrentdiaindex(currentdiaindex + 1)
-      setChatcha('')
-      setStartchat(0)
-    }
+      if (!agentname) {
+        if (!defaultAgent) {
+          message.warning("No character available to chat with.")
+          return
+        }
+        setChatcha(defaultAgent)
+      }
+      return
+    } 
+    setCurrentdia(dialist[currentdiaindex + 1])
+    setCurrentdiaindex(currentdiaindex + 1)
+    if (!agentname) setChatcha('')
+    setStartchat(0)
   }
 
   const previousDia = () => {
@@ -229,47 +336,48 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
       setCurrentdia(dialist[currentdiaindex - 1])
       setCurrentdiaindex(currentdiaindex - 1)
       setStartchat(0)
-      setChatcha('')
+      if (!agentname) setChatcha('')
     }
   }
 
   // 渲染聊天历史记录
   const renderChatHistory = () => {
     return chatHistory.map((item, index) => {
-      if (item.type === 'dialogue') {
-        // 渲染历史对话消息
-        const isMainCharacter = item.speaker === maincharacter
-        return (
-          <div key={`dialogue-${index}`} style={{ marginBottom: '15px' }}>
-            {isMainCharacter ? (
-              <div className="Dialogue-bubble-border-right">
-                <p className="Dialogue-speaker-content">{item.speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
-                <p className="Dialogue-content">{item.content}</p>
-              </div>
-            ) : (
-              <div className="Dialogue-bubble-border-left">
-                <p className="Dialogue-speaker-content">{item.speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
-                <p className="Dialogue-content">{item.content}</p>
-              </div>
+      const isRight = item.speaker === maincharacter || item.type === "user"
+      const bubbleClass = isRight ? "Dialogue-bubble-border-right" : "Dialogue-bubble-border-left"
+      const canSpeak = item.type === "dialogue" || item.type === "ai"
+      return (
+        <div key={`${item.type}-${index}`} style={{ marginBottom: "15px" }} className={bubbleClass}>
+            <p className="Dialogue-speaker-content">
+              {item.speaker}:{'\u00A0\u00A0\u00A0'}
+
+              {canSpeak && (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                <SoundTwoTone
+                  twoToneColor="#282c34"
+                  style={{ cursor: "pointer" }}
+                  onMouseDown={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    setTtsEnabled(true)
+                    speak(String(item.content || ""))
+                  }}
+                />
+                <CloseOutlined
+                  style={{ cursor: "pointer" }}
+                  onMouseDown={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    stopSpeak()
+                  }}
+                />
+              </span>
             )}
-          </div>
-        )
-      } else if (item.type === 'user') {
-        return (
-          <div key={`user-${index}`} style={{ marginBottom: '15px' }} className="Dialogue-bubble-border-right">
-            <p className="Dialogue-speaker-content">{item.speaker}:</p>
-            <p className="Dialogue-content">{item.content}</p>
-          </div>
-        )
-      } else if (item.type === 'ai') {
-        return (
-          <div key={`ai-${index}`} style={{ marginBottom: '15px' }} className="Dialogue-bubble-border-left">
-            <p className="Dialogue-speaker-content">{item.speaker}:</p>
-            <p className="Dialogue-content">{item.content}</p>
-          </div>
-        )
-      }
-      return null
+          </p>
+
+          <p className="Dialogue-content">{item.content}</p>
+        </div>
+      )
     })
   }
 
@@ -297,38 +405,41 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
 
 
   const playaudio = (voicelinklist) =>{
+    if (!voicelinklist || voicelinklist.length === 0) return null
+    return <audio src={voicelinklist[0]} autoPlay />
+  }
   //  voicelinklist?.map(audio => <AudioPlayer src={audio} autoPlay />);
     //return(<div>
     //voicelinklist.map(audio => <AudioPlayer src={audio} />);
     //</div>)
     //for (let j = 0; j < voicelinklist?.length; j++) {
-      if (voicelinklist?.length>0){
-    return (
-      <div>
-        <audio src={voicelinklist[0]} autoPlay />
-      </div>
-    )
-    }
-  }
+      //if (voicelinklist?.length>0){
+    //return (
+      //<div>
+        //<audio src={voicelinklist[0]} autoPlay />
+      //</div>
+    //)
+    //}
+  //}
   //}
 
-  function playaudiolist(audiolist) {
-    if (audiolist?.length>0){
-    let e = document.createElement("audio");
-    let nowIndex = 0;
-    e.addEventListener("ended", () => {
-      if (nowIndex < audiolist.length - 1) {
-        nowIndex++;
-        e.src = audiolist[nowIndex];
-      } else if (nowIndex === audiolist.length - 1) {
-        e.pause()
-      }
-    });
-    e.src = audiolist[nowIndex];
-    e.autoplay = "autoplay";
-    document.body.appendChild(e);
-  }
-  }
+  //function playaudiolist(audiolist) {
+    //if (audiolist?.length>0){
+    //let e = document.createElement("audio");
+    //let nowIndex = 0;
+    //e.addEventListener("ended", () => {
+      //if (nowIndex < audiolist.length - 1) {
+        //nowIndex++;
+        //e.src = audiolist[nowIndex];
+      //} else if (nowIndex === audiolist.length - 1) {
+        //e.pause()
+      //}
+    //});
+    //e.src = audiolist[nowIndex];
+    //e.autoplay = "autoplay";
+    //document.body.appendChild(e);
+  //}
+  //}
 
 
 
@@ -341,7 +452,17 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
     if (startchat===0 && displaySpeaker === maincharacter) {
       return (
         <div className="Dialogue-bubble-border-right">
-          <p className="Dialogue-speaker-content">{displaySpeaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
+          <p className="Dialogue-speaker-content">{displaySpeaker}:{'\u00A0\u00A0\u00A0'}
+            <SoundTwoTone
+              twoToneColor="#282c34"
+              style={{ cursor: "pointer" }}
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                speak(displayContent)
+              }}
+            />
+            </p>
           <p className="Dialogue-content">{displayContent}</p>
           {!content && playaudio(voicelink?.[currentdiaindex])}
         </div>
@@ -349,7 +470,17 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
     } else if (startchat===0 && !(displaySpeaker === maincharacter)){
       return (
         <div className="Dialogue-bubble-border-left">
-          <p className="Dialogue-speaker-content">{displaySpeaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
+          <p className="Dialogue-speaker-content">{displaySpeaker}:{'\u00A0\u00A0\u00A0'}
+            <SoundTwoTone
+              twoToneColor="#282c34"
+              style={{ cursor: "pointer" }}
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                speak(displayContent)
+              }}
+            />
+          </p>
           <p className="Dialogue-content">{displayContent}</p>
           {!content && playaudio(voicelink?.[currentdiaindex])}
         </div>
@@ -376,25 +507,25 @@ export default function Dialogue({ currenteventindex,dialist, maincharacter, voi
   }
 
   //{playaudiolist(freevoice)}
-  const responseBubble = (speaker,response) => {
-    if (response!==''){
-      if (speaker === maincharacter) {
-        return (
-          <div className="Dialogue-bubble-border-right">
-            <p className="Dialogue-speaker-content">{speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
-            <p className="Dialogue-content">{response}</p>
-          </div>
-        )
-      } else if (!(speaker === maincharacter)){
-        return (
-          <div className="Dialogue-bubble-border-left">
-            <p className="Dialogue-speaker-content">{speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
-            <p className="Dialogue-content">{response}</p>
-          </div>
-        )
-      }
-    } 
-}
+  //const responseBubble = (speaker,response) => {
+    //if (response!==''){
+      //if (speaker === maincharacter) {
+        //return (
+          //<div className="Dialogue-bubble-border-right">
+            //<p className="Dialogue-speaker-content">{speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
+            //<p className="Dialogue-content">{response}</p>
+          //</div>
+        //)
+      //} else if (!(speaker === maincharacter)){
+        //return (
+          //<div className="Dialogue-bubble-border-left">
+            //<p className="Dialogue-speaker-content">{speaker}:{'\u00A0\u00A0\u00A0'}<SoundTwoTone twoToneColor="#282c34" /></p>
+            //<p className="Dialogue-content">{response}</p>
+          //</div>
+        //)
+      //}
+    //} 
+  //}
 
 const handleChange = (e) => {
   const { value: inputValue } = e.target
@@ -402,11 +533,27 @@ const handleChange = (e) => {
 }
 
  const sentinput =() => {
-  if (!inputtext.trim()) return
-  
-  // 保存输入文本
+  if (isSending || isStarting) return
+
+   // 保存输入文本
   const messageText = inputtext.trim()
+
+  if (!messageText) return
+
+  // guard for must have character selected
+  if (!activeAgent){
+    message.warning("Please choose a character first.")
+    return
+  }
+  // guard for must have conversationId
+  if (!conversationId) {
+    message.error("Conversation not started yet. Click a character first.")
+    return  
+  }
   
+  setIsSending(true)
+  setSystemNotice(null)
+
   // 添加用户消息到历史记录
   const userMessage = {
     type: 'user',
@@ -418,75 +565,103 @@ const handleChange = (e) => {
   setInputtext('')
   
   let datain = {
-    agent:chatcha, 
     response:messageText,
-    event_index:currenteventindex,
-    storyname: storyname,
-    usercharacter: maincharacter,
+    conversation_id: conversationId,
   }
   axios
     .post('/apilocal/response', datain)
     .then(function (response) {
-      console.log(response.data)
-      setFreeresponse(response.data.response)
-      // 添加AI回复到历史记录
+      const data = response.data || {}
+      if (data.safety_notice || data.warning) {
+        setSystemNotice(data.safety_notice || data.warning)
+      }
+      setConversationId(data.conversation_id || conversationId)
       const aiMessage = {
         type: 'ai',
-        speaker: chatcha,
-        content: response.data.response,
+        speaker: activeAgent,
+        content: data.response,
         timestamp: new Date()
       }
       setChatHistory(prev => [...prev, aiMessage])
     })
     .catch(function (error) {
       console.log(error)
+      const serverMsg = error.response?.data?.error
+      message.error(serverMsg ? String(serverMsg) : 'Request failed. Try again.')
     })
+    .finally(() => setIsSending(false))
  }
 
   const freechat = () =>{
-    if (startchat ===1 & !(chatcha==='')){
+    if (chatMode && activeAgent) {
       return(
-        <div style={{ position: 'sticky', bottom: 0, background: 'rgba(255, 255, 255, 0.95)', padding: '10px', borderRadius: '10px' }}>
+        <div className={`Dialogue-input-panel${layoutVariant === 'museum' ? ' Dialogue-input-panel--museum' : ''}`}>
+          {systemNotice && (
+            <Alert
+              type="info"
+              showIcon
+              closable
+              onClose={() => setSystemNotice(null)}
+              message="Notice"
+              description={systemNotice}
+              className="Dialogue-system-notice"
+            />
+          )}
           <TextArea 
             value={inputtext}
             showCount 
-            allowClear='True' 
-            style={{height: 100,marginBottom: 24,}} 
+            allowClear={true}
+            className="Dialogue-input-area"
+            style={{ height: 100, marginBottom: 16 }} 
             onChange={handleChange}
             onPressEnter={(e) => {
               if (e.shiftKey) return
+              if (!conversationId) return
               e.preventDefault()
               sentinput()
             }}
+            placeholder="Type a question for the guide…"
+            disabled={isSending || isStarting}
           />
-          <Row>
-            <Col span={20}>
-            </Col>
-            <Col span={4}>
-          <Button onClick={sentinput} shape="round" icon= {<SendOutlined rotate={270} />}/>
+          <Row align="middle" gutter={8}>
+            <Col flex="auto" />
+            <Col>
+          <Button 
+            onClick={sentinput} 
+            shape="round" 
+            type="primary"
+            size="large"
+            className="Dialogue-send-btn"
+            disabled={!conversationId || !activeAgent || isSending || isStarting}
+            icon= {<SendOutlined rotate={270} />}
+            aria-label="Send message"
+          />
           </Col>
           </Row>
         </div>
       )
-    }else if(startchat ===1 & chatcha===''){
-      return(
-        <div >
-          <p className='Dialogue-speaker-name'>Please choose a character to chat with. </p>
-        </div>
-      )
-    }
+    } 
+    return null
   }
+
+  const rootClass = layoutVariant === 'museum' ? 'Dialogue-root Dialogue-root--museum' : 'Dialogue-root'
+
+  const chatOverlay = (isStarting || isSending) && (
+    <div className="Dialogue-loading-overlay" aria-busy="true" aria-live="polite">
+      <Spin size="large" tip={isStarting ? 'Starting conversation…' : 'Sending…'} />
+    </div>
+  )
 
 
   if (dianum !== 0) {
     return (
-      <div >
+      <div className={rootClass}>
         <Row >
           <Col span={6} >
            <div className='hide-bubble'>
             <div className='Dialogue-avatar-place'>
             {othercha.map((cha) => (
-              <Col xs={16} sm={16} lg={16}>
+              <Col key={cha} xs={16} sm={16} lg={16}>
                 <Row className="Dialogue-avatar-holder">
                   {matchavatar(cha, currentdia?.speaker,maincharacter)}
                 </Row>
@@ -503,25 +678,26 @@ const handleChange = (e) => {
               </Col>
             ))}
             </div>
-            </div>
+          </div>
           </Col>
           <Col span={18}>
             <Row>
               <Col span={18} className="Dialogue-content-holder">
-                <div 
+                <div className="Dialogue-chat-wrap">
+                  {chatOverlay}
+                  <div 
                   ref={chatContainerRef}
                   style={{
                     maxHeight: '60vh',
                     overflowY: 'auto',
                     padding: '20px',
-                    paddingBottom: startchat === 1 && chatcha !== '' ? '200px' : '20px'
+                    paddingBottom: (chatMode && activeAgent) ? 'calc(140px + env(safe-area-inset-bottom, 0px))' : '20px'
                   }}
                 >
                   {renderChatHistory()}
-                  {startchat === 0 && contentBubble(currentdia?.speaker, maincharacter)}
-                  {startchat === 1 && responseBubble(chatcha, freeresponse)}
                 </div>
                 {freechat()}
+                </div>
               </Col>
               <Col span={6}>
                 <Row className="Dialogue-avatar-holder">
@@ -533,7 +709,7 @@ const handleChange = (e) => {
                     width: '100%',
                     justifyContent: 'center',
                     marginTop: 10,
-                    textAlign:'cebter',
+                    textAlign:'center',
                   }}>
                   <Text className="Dialogue-speaker-name" allowClear={{ clearIcon: <CloseOutlined />   }}>{maincharacter}</Text>
                 </Space>
@@ -541,7 +717,7 @@ const handleChange = (e) => {
                   <Button
                     type="primary"
                     shape="round"
-                    className="Dialogue-button"
+                    className="Dialogue-button Dialogue-nav-btn"
                     onClick={previousDia}>
                     <CaretUpOutlined style={{ fontSize: '15px' }} />
                   </Button>
@@ -553,7 +729,7 @@ const handleChange = (e) => {
                   <Button
                     type="primary"
                     shape="round"
-                    className="Dialogue-button"
+                    className="Dialogue-button Dialogue-nav-btn"
                     onClick={handleNextDia}>
                     <CaretDownOutlined style={{ fontSize: '15px' }} />
                   </Button>
@@ -566,13 +742,13 @@ const handleChange = (e) => {
     )
   } else if (dianum === 0) {
     return (
-      <div>
+      <div className={rootClass}>
         <Row>
           <Col span={6}>
           <div className='hide-bubble'>
           <div className='Dialogue-avatar-place'>
             {othercha.map((cha) => (
-              <Col xs={16} sm={16} lg={16}>
+              <Col key={cha} xs={16} sm={16} lg={16}>
                 <Row className="Dialogue-avatar-holder">
                   {matchavatar(cha, currentdia?.speaker,maincharacter)}
                 </Row>
@@ -594,19 +770,22 @@ const handleChange = (e) => {
           <Col span={18}>
             <Row>
               <Col span={18} className="Dialogue-content-holder">
+                <div className="Dialogue-chat-wrap">
+                  {chatOverlay}
                 <div 
                   ref={chatContainerRef}
                   style={{
-                    maxHeight: '60vh',
+                    height: '60vh',
                     overflowY: 'auto',
                     padding: '20px',
-                    paddingBottom: startchat === 1 && chatcha !== '' ? '200px' : '20px'
+                    boxSizing: 'border-box'
                   }}
                 >
+                  {startchat === 0 && dianum !== 0 && contentBubble(currentdia?.speaker, maincharacter)}
                   {renderChatHistory()}
-                  {responseBubble(chatcha, freeresponse)}
                 </div>
                 {freechat()}
+                </div>
               </Col>
               <Col span={6}>
                 <Row className="Dialogue-avatar-holder">
@@ -618,7 +797,7 @@ const handleChange = (e) => {
                     width: '100%',
                     justifyContent: 'center',
                     marginTop: 10,
-                    textAlign:'cebter',
+                    textAlign:'center',
                   }}>
                   <Text className="Dialogue-speaker-name">{maincharacter}</Text>
                 </Space>
@@ -626,7 +805,7 @@ const handleChange = (e) => {
                   <Button
                     type="primary"
                     shape="round"
-                    className="Dialogue-button"
+                    className="Dialogue-button Dialogue-nav-btn"
                     onClick={chatstart}>
                     Chat
                   </Button>
@@ -639,4 +818,3 @@ const handleChange = (e) => {
     )
   }
 }
-

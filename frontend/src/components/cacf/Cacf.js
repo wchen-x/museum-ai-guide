@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Link, useParams, useLocation } from 'react-router-dom'
-import axios from 'axios'
+//import axios from 'axios'
 //import Background from '../pictures/background.png'
 //import Backgroundtext from '../text/background.json'
 //import Agenttext from '../text/agent.json'
@@ -27,7 +27,8 @@ export default function Cacf () {
   const [backgroundindex, setBackgroundindex] = useState(state?.backgroundindex || 0)
   const [agents, setAgents] = useState(state?.agents || {})
   const [mainchar, setMainchar] = useState(state?.mainchar || [])
-
+  const isMuseum = storyname === "museum-experience"
+    
   // 如果state为空，从JSON文件加载数据
   useEffect(() => {
     if (!state && storyname) {
@@ -82,8 +83,8 @@ export default function Cacf () {
   //}, [])
 
 
-  var sectionStyle = {
-    backgroundImage: background?.piclink ? "url(" + `${background['piclink']}` + ")" : "none",//`url(${Background})`,
+  const sectionStyle = {
+    backgroundImage: background?.piclink ? `url(${background?.piclink})` : "none",//`url(${Background})`,
     backgroundPosition: "center",
     backgroundSize: "cover",
     backgroundRepeat: "no-repeat",
@@ -97,10 +98,14 @@ export default function Cacf () {
       var characterinfo = agents[charactername]
       var eventlistnobackground = []
       //console.log(characterinfo.event)
-      for (var i = 0; i < characterinfo.event.length; i++) {
-        if (characterinfo.event[i] >= backgroundindex) {
-          eventlistnobackground.push(characterinfo.event[i])
-        }
+      //for (var i = 0; i < characterinfo.event.length; i++) {
+      //  if (characterinfo.event[i] >= backgroundindex) {
+      //    eventlistnobackground.push(characterinfo.event[i])
+      //  }
+      //}
+      const events = Array.isArray(characterinfo?.event) ? characterinfo.event : [0]
+      for (let i = 0; i < events.length; i++) {
+        if (events[i] >= backgroundindex) eventlistnobackground.push(events[i])
       }
       //console.log(eventlistnobackground)
 
@@ -117,11 +122,26 @@ export default function Cacf () {
           </Row>
           <Row>
             <p className='Cacf-choice-text'>Your Choice: {charactername}</p>
-            <Link to={"/story/" + `${storyname}` + "/init"} state={{ elist: eventlistnobackground, maincharacter: charactername, avatardict: mainchar }}>
+            <Link
+              to={`/story/${storyname}/init`}
+              state={{
+                elist: eventlistnobackground,
+                maincharacter: isMuseum ? "Visitor" : charactername,
+                avatardict: agents,
+                agentname: isMuseum ? charactername : undefined
+              }}
+            >
               <Button type="primary" shape="round" size={'large'} className='Cacf-button'>
                 Start
               </Button>
             </Link>
+            {isMuseum && (
+              <Row style={{ marginTop: 20 }}>
+                <Link to={`/story/${storyname}/browse`} className="Cacf-browse-link">
+                  Browse the collection instead
+                </Link>
+              </Row>
+            )}
           </Row>
         </div>
       )
@@ -159,10 +179,18 @@ export default function Cacf () {
           <Row>
             <Col span={10}>
               <Row gutter={{ xs: 8, sm: 16, md: 24, lg: 32 }} >
-                {mainchar?.filter(cha => cha === 'Charlie Bucket' || cha === 'Grandpa Joe').map((cha) => (
+                {mainchar?.map((cha) => (
                   <Col span={10}>
                     <Row className='Cacf-character-avatar-row'>
-                      <Avatar src={agents[cha]?.['piclink']} size={72} className='Cacf-character-avatar' tabindex="0" onClick={() => (setCharactername(cha))} />
+                      <Avatar
+                        src={agents[cha]?.piclink || undefined}
+                        size={72}
+                        className='Cacf-character-avatar'
+                        tabIndex={0}
+                        onClick={() => setCharactername(cha)}
+                      >
+                        {cha.split(" ").slice(0,2).map(w => w[0]).join("")}
+                      </Avatar>
                     </Row>
                     <Row>
                       <Space direction="horizontal" style={{ width: '100%', justifyContent: 'center', marginTop: '20px' }}>

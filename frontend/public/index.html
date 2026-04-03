@@ -10,6 +10,41 @@
   </title>
 </head>
 
+<script>
+    (function () {
+      var IGNORE_RE =
+        /ResizeObserver loop (limit exceeded|completed with undelivered notifications)/i;
+
+      window.addEventListener(
+        "error",
+        function (e) {
+          if (e && typeof e.message === "string" && IGNORE_RE.test(e.message)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        },
+        true
+      );
+
+      window.addEventListener(
+        "unhandledrejection",
+        function (e) {
+          var msg =
+            typeof (e && e.reason) === "string"
+              ? e.reason
+              : (e && e.reason && e.reason.message) || "";
+
+          if (IGNORE_RE.test(msg)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        },
+        true
+      );
+    })();
+  </script>
+</head>
+
 <body>
   <div id="root"></div>
 </body>

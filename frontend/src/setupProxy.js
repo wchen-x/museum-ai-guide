@@ -4,10 +4,11 @@ const { createProxyMiddleware } = require('http-proxy-middleware')    //现在�
 
 module.exports = function (app) {
   app.use(
+    "/apilocal",
     createProxyMiddleware('/apilocal', {      //这里也要改成createProxyMiddleware
       target: 'http://localhost:5004',
       changeOrigin: true,
       pathRewrite: { '^/apilocal': '' },
     })
-  )
-}
+  );
+};

@@ -30,6 +30,12 @@ export default function Homepage() {
           Alice's Adventures in Wonderland
         </Link>
       </div>
+
+      <div>
+        <Link to="/story/museum-experience/browse" className="App-link" style={{ fontSize: '18px' }} >
+          Museum experience
+        </Link>
+      </div>
     </div>
   )
 }
