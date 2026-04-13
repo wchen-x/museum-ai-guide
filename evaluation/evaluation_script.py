@@ -48,6 +48,10 @@ def evaluate(dataset: List[Dict]) -> List[Dict]:
             "agent_response": response,
             "is_correct": correct
         })
+        print(f"Q: {question}")
+        print(f"Correct Answer: {correct_answer}")
+        print(f"A: {response}")
+        print(f"Correct: {correct}\n")  
 
     accuracy = correct_count / len(dataset)
 
@@ -57,7 +61,7 @@ def evaluate(dataset: List[Dict]) -> List[Dict]:
 
 
 def save_results(results: List[Dict], path: str):
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
 
 
