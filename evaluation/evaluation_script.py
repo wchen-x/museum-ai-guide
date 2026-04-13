@@ -6,7 +6,10 @@ INPUT_FILE = "data/full_testing_set.json"
 OUTPUT_FILE = "data/evaluation_results.json"
 
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
 def load_dataset(path: str) -> List[Dict]:
