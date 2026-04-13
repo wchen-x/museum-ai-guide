@@ -6,7 +6,7 @@ import openai
 import yaml
 from colorama import Fore
 
-from singleton import Singleton
+from ..singleton import Singleton
 from dotenv import load_dotenv
 # Load default environment variables (.env)
 load_dotenv()
