@@ -146,6 +146,7 @@ export default function Events () {
       storyname={storyname}
       agentname={state?.agentname}
       layoutVariant={isMuseum ? 'museum' : 'default'}
+      quickQuestions={currentevent.quickQuestions || []}
     />
   )
 

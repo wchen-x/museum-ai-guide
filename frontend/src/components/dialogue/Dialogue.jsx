@@ -16,7 +16,7 @@ import { Typography, message, Row, Col, Button, Avatar, Space, Input, Spin, Aler
 const { Text } = Typography
 const { TextArea } = Input;
 
-export default function Dialogue({ currenteventindex, dialist, maincharacter, voicelink, charinfo, charlist, storyname, agentname, layoutVariant = 'default' }) {
+export default function Dialogue({ currenteventindex, dialist, maincharacter, voicelink, charinfo, charlist, storyname, agentname, layoutVariant = 'default', quickQuestions = [],}) {
   const [dianum, setDianum] = useState(dialist.length)
   const [currentdiaindex, setCurrentdiaindex] = useState(0)
   const [currentdia, setCurrentdia] = useState(dialist[0])
@@ -623,6 +623,20 @@ const handleChange = (e) => {
             placeholder="Type a question for the guide…"
             disabled={isSending || isStarting}
           />
+          {safeQuickQuestions.length > 0 && (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+              {safeQuickQuestions.map((q) => (
+                <Button
+                  key={q}
+                  size="small"
+                  onClick={() => applyQuickQuestion(q)}
+                  disabled={isSending || isStarting}
+                >
+                  {q}
+                </Button>
+              ))}
+            </div>
+          )}
           <Row align="middle" gutter={8}>
             <Col flex="auto" />
             <Col>
@@ -642,6 +656,12 @@ const handleChange = (e) => {
       )
     } 
     return null
+  }
+
+  const safeQuickQuestions = Array.isArray(quickQuestions) ? quickQuestions : []
+
+  const applyQuickQuestion = (q) => {
+    setInputtext(q)
   }
 
   const rootClass = layoutVariant === 'museum' ? 'Dialogue-root Dialogue-root--museum' : 'Dialogue-root'
