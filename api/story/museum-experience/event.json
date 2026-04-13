@@ -3,36 +3,51 @@
   "current index": 0,
   "event": [
     {
-      "event": "Visitor approaches the Magdeburg Ivories exhibit",
-      "character": ["Brother Albrecht von Magdeburg"],
+      "event": "Meeting Brother Albrecht",
+      "description": "Brother Albrecht von Magdeburg welcomes you into the Medieval Gallery and guides you through the display of the Magdeburg Ivories with a warm but scholarly manner. He focuses on reliable museum information, explaining their ivory material, medieval origin, approximate date, and likely devotional use without overstating uncertain details. Throughout the conversation, he invites you to look more closely at the carving, notice small visual details, and explore the object step by step through focused questions.",
       "location": "Medieval Gallery",
-      "description": "A visitor stops at the display and looks closely at the carved ivory panels. They seem curious about who made them, what they show, and why they were important.",
-      "conversation": [],
       "artifact": {
         "name": "Magdeburg Ivories",
         "material": "Ivory",
         "origin": "Magdeburg (Germany)",
-        "date": "10th century (c. 962-968)",
+        "date": "12th century",
         "function": "Religious art / devotional object",
         "current_location": "Medieval Gallery",
-        "description": "Carved ivory panels showing religious scenes and decorative borders."
-      }
+        "description": "Carved ivory panels showing religious scenes and decorative borders.",
+        "piclink": "/story/museum-experience/images/magdeburg-ivories.png"
+      },
+      "conversation": [{ "speaker": "Brother Albrecht von Magdeburg" }],
+      "character": ["Brother Albrecht von Magdeburg"],
+      "charinfo": {
+        "Brother Albrecht von Magdeburg": {
+          "piclink": "/story/museum-experience/images/brother-albrecht.png"
+        }
+      },
+      "voicelink": [],
+      "loclink": "/story/museum-experience/images/background.png"
     },
     {
-      "event": "Visitor approaches the Rosetta Stone",
-      "character": ["Brother Albrecht von Magdeburg"],
-      "location": "Egyptian Sculpture Gallery",
-      "description": "A visitor studies the trilingual inscription and how scholars used it to decipher hieroglyphs.",
-      "conversation": [],
+      "event": "Meeting Dr. Amina Farouk",
+      "description": "Dr. Amina Farouk welcomes you into the Egyptian Sculpture Gallery and introduces the Rosetta Stone in a calm, expert way. She explains what it is and why the three scripts on it (hieroglyphs, Demotic, and Ancient Greek) made it possible to read ancient Egyptian writing again after its discovery near Rashid (Rosetta) in 1799. Throughout the conversation, she sticks to clear museum facts about its date (196 BC), Ptolemaic context, and the role of the Greek text in decipherment. She guides you step by step, inviting you to compare the scripts and notice how scholars matched patterns to translate them.",      "location": "Egyptian Sculpture Gallery",
       "artifact": {
         "name": "Rosetta Stone",
         "material": "Granodiorite",
-        "origin": "Memphis (Egypt)",
-        "date": "196 BC (Ptolemaic period)",
-        "function": "Decree inscription / key to deciphering hieroglyphs",
-        "current_location": "Room 4",
-        "description": "Stele inscribed with the same decree in hieroglyphic, Demotic, and Ancient Greek."
-      }
+        "origin": "Rashid (Rosetta), Nile Delta (Egypt)",
+        "date": "196 BC (Ptolemaic Period)",
+        "function": "Decree inscription in three scripts",
+        "current_location": "British Museum, London",
+        "description": "Fragment of a granodiorite stele inscribed with a decree in hieroglyphs, Demotic, and Ancient Greek, central to the decipherment of Egyptian writing.",
+        "piclink": "/story/museum-experience/images/rosetta-stone.png"
+      },
+      "conversation": [{ "speaker": "Dr. Amina Farouk" }],
+      "character": ["Dr. Amina Farouk"],
+      "charinfo": {
+        "Dr. Amina Farouk": {
+          "piclink": "/story/museum-experience/images/dr-amina-farouk.png"
+        }
+      },
+      "voicelink": [],
+      "loclink": "/story/museum-experience/images/background.png"
     }
   ]
 }

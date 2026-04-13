@@ -21,29 +21,25 @@
       "loclink": "/story/museum-experience/images/background.png"
     },
     {
-      "event": "The Rosetta Stone",
-      "description": "Brother Albrecht moves with you to a crowded case that holds one of the most famous objects in the museum. He explains how the same text in three scripts helped scholars unlock Egyptian hieroglyphs, and he invites you to compare the carved lines and think about what it means to translate a lost language.",
-      "location": "Egyptian Sculpture Gallery",
+      "event": "Meeting Dr. Amina Farouk",
+      "description": "Dr. Amina Farouk welcomes you into the Egyptian Sculpture Gallery and introduces the Rosetta Stone in a calm, expert way. She explains what it is and why the three scripts on it (hieroglyphs, Demotic, and Ancient Greek) made it possible to read ancient Egyptian writing again after its discovery near Rashid (Rosetta) in 1799. Throughout the conversation, she sticks to clear museum facts about its date (196 BC), Ptolemaic context, and the role of the Greek text in decipherment. She guides you step by step, inviting you to compare the scripts and notice how scholars matched patterns to translate them.",      "location": "Egyptian Sculpture Gallery",
       "artifact": {
         "name": "Rosetta Stone",
         "material": "Granodiorite",
-        "origin": "Memphis (Egypt)",
-        "date": "196 BC (Ptolemaic period)",
-        "function": "Decree inscription / key to deciphering hieroglyphs",
-        "current_location": "Room 4",
-        "description": "Stele inscribed with the same decree in hieroglyphic, Demotic, and Ancient Greek.",
-        "piclink": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Rosetta_Stone.JPG/440px-Rosetta_Stone.JPG"
+        "origin": "Rashid (Rosetta), Nile Delta (Egypt)",
+        "date": "196 BC (Ptolemaic Period)",
+        "function": "Inscribed decree (trilingual text for public display)",
+        "current_location": "Egyptian Sculpture Gallery",
+        "description": "A carved stone fragment inscribed with the same decree in three scripts: Ancient Egyptian hieroglyphs, Demotic, and Ancient Greek. It became crucial for deciphering hieroglyphs in the 19th century.",
+        "piclink": "/story/museum-experience/images/rosetta-stone.png"
       },
       "conversation": [
-        {
-          "speaker": "Brother Albrecht von Magdeburg",
-          "content": "Here is the Rosetta Stone—three scripts, one message. What would you like to know first: the Greek lines, the hieroglyphs, or how scholars used them together?"
-        }
+        { "speaker": "Dr. Amina Farouk" }
       ],
-      "character": ["Brother Albrecht von Magdeburg"],
+      "character": ["Dr. Amina Farouk"],
       "charinfo": {
-        "Brother Albrecht von Magdeburg": {
-          "piclink": "/story/museum-experience/images/brother-albrecht.png"
+        "Dr. Amina Farouk": {
+          "piclink": "/story/museum-experience/images/dr-amina-farouk.png"
         }
       },
       "voicelink": [],

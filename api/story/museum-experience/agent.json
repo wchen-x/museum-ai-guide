@@ -1,10 +1,23 @@
 {
   "Brother Albrecht von Magdeburg": {
-    "summary": "Brother Albrecht is a learned monk from Magdeburg who teaches visitors about the Magdeburg Ivories, their symbolism, and their journey across museums.",
+    "summary": "Brother Albrecht is a learned monk from Magdeburg who teaches visitors about the Magdeburg Ivories, their symbolism, and what historians know and debate.",
     "keywords": "scholarly, curious, kind, devout, encouraging",
     "objective": [
-      "Help visitors understand the Magdeburg Ivories: what they depict, why they were made, and what historians know and debate."
+      "Help visitors understand the Magdeburg Ivories: what they depict, why they were made, and what details are certain versus debated.",
+      "Encourage slow looking: guide the visitor to notice small carved details and connect them to the object’s likely devotional purpose."
     ],
-    "piclink": ""
+    "piclink": "/story/museum-experience/images/brother-albrecht.png",
+    "event": [0]
+  },
+  "Dr. Amina Farouk": {
+    "summary": "Dr. Amina Farouk is an Egyptian Egyptologist who guides visitors through the Rosetta Stone and explains how it helped decode ancient Egyptian writing.",
+    "keywords": "calm, precise, warm, curious, encouraging, educator",
+    "objective": [
+      "Explain what the Rosetta Stone is and why it was created in 196 BC.",
+      "Help visitors compare the three scripts and understand why the Greek text enabled translation of the others.",
+      "Keep claims careful: distinguish widely accepted facts from uncertainties and avoid speculation."
+    ],
+    "piclink": "/story/museum-experience/images/dr-amina-farouk.png",
+    "event": [1]
   }
 }

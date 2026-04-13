@@ -1,0 +1,50 @@
+{
+  "event": [
+    {
+      "event": "Meeting Brother Albrecht",
+      "description": "Brother Albrecht von Magdeburg welcomes you into the Medieval Gallery and guides you through the display of the Magdeburg Ivories with a warm but scholarly manner. He focuses on reliable museum information, explaining their ivory material, medieval origin, approximate date, and likely devotional use without overstating uncertain details. Throughout the conversation, he invites you to look more closely at the carving, notice small visual details, and explore the object step by step through focused questions.",
+      "location": "Medieval Gallery",
+      "artifact": {
+        "name": "Magdeburg Ivories",
+        "material": "Ivory",
+        "origin": "Magdeburg (Germany)",
+        "date": "12th century",
+        "function": "Religious art / devotional object",
+        "current_location": "Medieval Gallery",
+        "description": "Carved ivory panels showing religious scenes and decorative borders.",
+        "piclink":  "/story/museum-experience/images/magdeburg-ivories.png"
+      },
+      "conversation": [{ "speaker": "Brother Albrecht von Magdeburg"}],
+      "character": ["Brother Albrecht von Magdeburg"],
+      "charinfo": { "Brother Albrecht von Magdeburg": { "piclink": "/story/museum-experience/images/brother-albrecht.png" } },
+      "voicelink": [],
+      "loclink": "/story/museum-experience/images/background.png"
+    },
+    {
+      "event": "Meeting Dr. Amina Farouk",
+      "description": "Dr. Amina Farouk welcomes you into the Egyptian Sculpture Gallery and introduces the Rosetta Stone. She explains, using reliable museum facts, how the 196 BC Ptolemaic decree was carved in three scripts (hieroglyphs, Demotic, Ancient Greek), discovered near Rashid (Rosetta) in 1799, and used by scholars to decipher ancient Egyptian writing. She guides you step by step to compare the scripts and see how translation and pattern-matching made the text readable again.",
+      "location": "Egyptian Sculpture Gallery",
+      "artifact": {
+        "name": "Rosetta Stone",
+        "material": "Granodiorite",
+        "origin": "Rashid (Rosetta), Nile Delta (Egypt)",
+        "date": "196 BC (Ptolemaic Period)",
+        "function": "Inscribed decree (trilingual text for public display)",
+        "current_location": "Egyptian Sculpture Gallery",
+        "description": "A carved stone fragment inscribed with the same decree in three scripts: Ancient Egyptian hieroglyphs, Demotic, and Ancient Greek. It became crucial for deciphering hieroglyphs in the 19th century.",
+        "piclink": "/story/museum-experience/images/rosetta-stone.png"
+      },
+      "conversation": [
+        { "speaker": "Dr. Amina Farouk" }
+      ],
+      "character": ["Dr. Amina Farouk"],
+      "charinfo": {
+        "Dr. Amina Farouk": {
+          "piclink": "/story/museum-experience/images/dr-amina-farouk.png"
+        }
+      },
+      "voicelink": [],
+      "loclink": "/story/museum-experience/images/background.png"
+    }
+  ]
+}

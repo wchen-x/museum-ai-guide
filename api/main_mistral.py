@@ -21,6 +21,9 @@ if not MISTRAL_AGENT_ID:
 
 client = Mistral(api_key=MISTRAL_API_KEY)
 
+# conversation_id
+CONV_META = {}
+
 def extract_text(conv) -> str:
     if not conv or not getattr(conv, "outputs", None):
         return ""
@@ -110,7 +113,9 @@ def load_event_and_artifact(storyname: str, event_index: int):
 def init_conversation():
     data = request.get_json() or {}
 
-    agent = data.get("agent", "Brother Albrecht von Magdeburg")
+    agent = data.get("agent")
+    if not agent:
+        return jsonify({"error": "Missing 'agent' in request"}), 400
     storyname = data.get("storyname", "")
     event_index = int(data.get("event_index", 0))
     usercharacter = data.get("usercharacter", "Visitor")
@@ -164,6 +169,12 @@ def init_conversation():
     text = clean_text(extract_text(conv))
 
     conv_id = extract_conversation_id(conv)
+    if conv_id:
+        CONV_META[conv_id] = {
+            "agent": agent,
+            "storyname": storyname,
+            "event_index": event_index,
+        }
     return jsonify({
         "response": text,
         "conversation_id": conv_id
@@ -171,33 +182,88 @@ def init_conversation():
 
 @app.route("/response", methods=["POST"])
 def respond():
-    data = request.get_json() or {}
-    agent = data.get("agent", "Brother Albrecht von Magdeburg")
+    data = request.get_json(silent=True) or {}
+
     user_msg = (data.get("response") or "").strip()
     conv_id = data.get("conversation_id")
 
     if not conv_id:
         return jsonify({"response": "Missing conversation_id"}), 400
+    if not user_msg:
+        return jsonify({"response": "Empty message"}), 400
 
+    meta = CONV_META.get(conv_id, {})
+
+    # lock agent from init-time if available
+    agent = meta.get("agent") or data.get("agent")
+    if not agent:
+        return jsonify({"error": "Missing 'agent' in request"}), 400
+
+    # lock story/event from init-time if available
+    storyname = meta.get("storyname") or data.get("storyname", "")
+    event_index = meta.get("event_index")
+    if event_index is None:
+        event_index = int(data.get("event_index", 0))
+    else:
+        event_index = int(event_index)
+
+    # character-agnostic persona rules (works for any agent name)
     reminder = (
         f"You are {agent}, a museum guide.\n"
+        f"Your name is exactly '{agent}'. Never claim to be any other person.\n"
+        "Stay in the same persona (tone, background, expertise) for the entire conversation.\n"
+        "Do not mention or impersonate any other guide.\n"
+        "Speak only about the CURRENT artifact and event for this conversation.\n"
+        "If the visitor asks about a different artifact, say you can only discuss the current one.\n"
         "Plain text only. No markdown. No stage directions.\n"
         "Answer the visitor's last question directly first.\n"
         "Keep it natural and concise (1–3 sentences).\n"
-        "Ask exactly one follow-up question that is specific (not generic) and tied to the visitor's question.\n"
-        "If the visitor asks something personal (e.g., your name), answer briefly, then ask one specific museum-related question.\n"
+        "Ask exactly one follow-up question that is specific and tied to the visitor's question.\n"
     )
+
+    artifact_anchor = ""
+    event_anchor = ""
+
+    if storyname:
+        event, artifact = load_event_and_artifact(storyname, event_index)
+
+        artifact_anchor = (
+            "Current artifact (do not change):\n"
+            f"- Name: {artifact.get('name','unknown')}\n"
+            f"- Date/Period: {artifact.get('date','unknown')}\n"
+            f"- Origin: {artifact.get('origin','unknown')}\n"
+            f"- Material: {artifact.get('material','unknown')}\n"
+        )
+
+        event_anchor = (
+            "Current context:\n"
+            f"- Event: {event.get('event','')}\n"
+            f"- Location: {event.get('location','')}\n"
+        )
+
+    prompt = reminder
+    if artifact_anchor:
+        prompt += "\n" + artifact_anchor
+    if event_anchor:
+        prompt += "\n" + event_anchor
+    prompt += f"\nVisitor: {user_msg}"
 
     conv = client.beta.conversations.append(
         conversation_id=conv_id,
-        inputs=reminder + f"Visitor: {user_msg}"
+        inputs=prompt
     )
-    
+
     text = clean_text(extract_text(conv))
-    conv_id_out = extract_conversation_id(conv)
+    conv_id_out = extract_conversation_id(conv) or conv_id
+
+    if conv_id not in CONV_META:
+        CONV_META[conv_id] = {"agent": agent, "storyname": storyname, "event_index": event_index}
+    if conv_id_out and conv_id_out not in CONV_META:
+        CONV_META[conv_id_out] = CONV_META[conv_id]
+
     return jsonify({
         "response": text,
-        "conversation_id": conv_id_out or conv_id
+        "conversation_id": conv_id_out
     })
 
 if __name__ == "__main__":
