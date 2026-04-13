@@ -5,7 +5,10 @@ from api.config.llm_client import call_llm  # your existing function
 INPUT_FILE = "data/full_testing_set.json"
 OUTPUT_FILE = "data/evaluation_results.json"
 
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
 def load_dataset(path: str) -> List[Dict]:
     with open(path, "r") as f:
         return json.load(f)
