@@ -6,7 +6,7 @@ INPUT_FILE = "data/full_testing_set.json"
 OUTPUT_FILE = "data/evaluation_results.json"
 
 def load_dataset(path: str) -> List[Dict]:
-    with open(path, "r") as f:
+    with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
