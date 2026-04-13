@@ -18,7 +18,12 @@
       "character": ["Brother Albrecht von Magdeburg"],
       "charinfo": { "Brother Albrecht von Magdeburg": { "piclink": "/story/museum-experience/images/brother-albrecht.png" } },
       "voicelink": [],
-      "loclink": "/story/museum-experience/images/background.png"
+      "loclink": "/story/museum-experience/images/background.png",
+      "quickQuestions": [
+        "What is ivory?",
+        "What were these used for?",
+        "Tell me about the carvings"
+      ]
     },
     {
       "event": "Meeting Dr. Amina Farouk",
@@ -43,7 +48,12 @@
         }
       },
       "voicelink": [],
-      "loclink": "/story/museum-experience/images/background.png"
+      "loclink": "/story/museum-experience/images/background.png",
+      "quickQuestions": [
+        "Why was the Rosetta Stone important?",
+        "What are the three scripts?",
+        "How was it discovered?"
+      ]
     }
   ]
 }
