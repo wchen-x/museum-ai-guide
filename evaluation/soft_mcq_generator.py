@@ -123,8 +123,9 @@ def build_soft_question_objects(artifact: Dict[str, Any]) -> List[Dict[str, Any]
             "question_type": "soft",
             "source_field": "summary/categories",
             "question": question,
-            "options": options,
             "correct_answer": correct_answer,
+            "distractors": cleaned_distractors,
+            "options": options,
             "expected_keywords": generate_expected_keywords(correct_answer),
             "source_summary": summary
         })

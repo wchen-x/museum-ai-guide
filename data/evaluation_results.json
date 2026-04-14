@@ -1,0 +1,202 @@
+[
+  {
+    "id": "british_museum_catalogues_of_coins_soft_1",
+    "artifact_title": "British Museum Catalogues of Coins",
+    "question_type": "soft",
+    "source_field": "summary/categories",
+    "question": "Who initiated the British Museum Catalogues of Coins series?",
+    "correct_answer": "Reginald Stuart Poole",
+    "agent_response": "Reginald Stuart Poole",
+    "is_correct": true
+  },
+  {
+    "id": "british_museum_catalogues_of_coins_soft_2",
+    "artifact_title": "British Museum Catalogues of Coins",
+    "question_type": "soft",
+    "source_field": "summary/categories",
+    "question": "During which period was the British Museum Catalogues of Coins series initiated?",
+    "correct_answer": "Between 1870 and 1893",
+    "agent_response": "Between 1870 and 1893",
+    "is_correct": true
+  },
+  {
+    "id": "british_museum_catalogues_of_coins_soft_3",
+    "artifact_title": "British Museum Catalogues of Coins",
+    "question_type": "soft",
+    "source_field": "summary/categories",
+    "question": "What was the primary aim of the British Museum Catalogues of Coins series?",
+    "correct_answer": "To produce a scholarly series of catalogues of the collection",
+    "agent_response": "To produce a scholarly series of catalogues of the collection",
+    "is_correct": true
+  },
+  {
+    "id": "british_museum_catalogues_of_coins_soft_4",
+    "artifact_title": "British Museum Catalogues of Coins",
+    "question_type": "soft",
+    "source_field": "summary/categories",
+    "question": "Which department was Reginald Stuart Poole the Keeper of when he initiated the Catalogues of Coins series?",
+    "correct_answer": "Department of Coins and Medals",
+    "agent_response": "Department of Coins and Medals",
+    "is_correct": true
+  },
+  {
+    "id": "british_museum_catalogues_of_coins_soft_5",
+    "artifact_title": "British Museum Catalogues of Coins",
+    "question_type": "soft",
+    "source_field": "summary/categories",
+    "question": "How has the British Museum Catalogues of Coins series evolved in recent times?",
+    "correct_answer": "The collection is increasingly being made available online",
+    "agent_response": "The collection is increasingly being made available online",
+    "is_correct": true
+  },
+  {
+    "id": "princes_of_the_house_of_timur_hard_1",
+    "artifact_title": "Princes of the House of Timur",
+    "question_type": "hard",
+    "source_field": "current_location",
+    "question": "Where is the Princes of the House of Timur currently located?",
+    "correct_answer": "British Museum , London",
+    "agent_response": "British Museum, London",
+    "is_correct": false
+  },
+  {
+    "id": "princes_of_the_house_of_timur_soft_1",
+    "artifact_title": "Princes of the House of Timur",
+    "question_type": "soft",
+    "source_field": "summary/categories",
+    "question": "Where is the painting 'Princes of the House of Timur' located?",
+    "correct_answer": "British Museum",
+    "agent_response": "British Museum",
+    "is_correct": true
+  },
+  {
+    "id": "princes_of_the_house_of_timur_soft_2",
+    "artifact_title": "Princes of the House of Timur",
+    "question_type": "soft",
+    "source_field": "summary/categories",
+    "question": "Which category best describes the cultural origin of the painting 'Princes of the House of Timur'?",
+    "correct_answer": "Indian painting",
+    "agent_response": "Persian painting",
+    "is_correct": false
+  },
+  {
+    "id": "princes_of_the_house_of_timur_soft_3",
+    "artifact_title": "Princes of the House of Timur",
+    "question_type": "soft",
+    "source_field": "summary/categories",
+    "question": "In which borough of London is the painting 'Princes of the House of Timur' housed?",
+    "correct_answer": "Camden",
+    "agent_response": "Kensington and Chelsea",
+    "is_correct": false
+  },
+  {
+    "id": "princes_of_the_house_of_timur_soft_4",
+    "artifact_title": "Princes of the House of Timur",
+    "question_type": "soft",
+    "source_field": "summary/categories",
+    "question": "What type of artifact is 'Princes of the House of Timur'?",
+    "correct_answer": "Painting",
+    "agent_response": "Painting",
+    "is_correct": true
+  },
+  {
+    "id": "borradaile_triptych_hard_1",
+    "artifact_title": "Borradaile Triptych",
+    "question_type": "hard",
+    "source_field": "current_location",
+    "question": "Where is the Borradaile Triptych currently located?",
+    "correct_answer": "British Museum , London",
+    "agent_response": "Ashmolean Museum, Oxford",
+    "is_correct": false
+  },
+  {
+    "id": "borradaile_triptych_hard_2",
+    "artifact_title": "Borradaile Triptych",
+    "question_type": "hard",
+    "source_field": "created",
+    "question": "In which year was the Borradaile Triptych created?",
+    "correct_answer": "900-1000 AD",
+    "agent_response": "900-1000 AD",
+    "is_correct": true
+  },
+  {
+    "id": "borradaile_triptych_hard_3",
+    "artifact_title": "Borradaile Triptych",
+    "question_type": "hard",
+    "source_field": "materials",
+    "question": "What material is the Borradaile Triptych made of?",
+    "correct_answer": "ivory",
+    "agent_response": "ivory",
+    "is_correct": true
+  },
+  {
+    "id": "borradaile_triptych_hard_4",
+    "artifact_title": "Borradaile Triptych",
+    "question_type": "hard",
+    "source_field": "height",
+    "question": "What is the height of the Borradaile Triptych?",
+    "correct_answer": "27.8cm",
+    "agent_response": "105 cm",
+    "is_correct": false
+  },
+  {
+    "id": "borradaile_triptych_soft_1",
+    "artifact_title": "Borradaile Triptych",
+    "question_type": "soft",
+    "source_field": "summary/categories",
+    "question": "Where was the Borradaile Triptych carved?",
+    "correct_answer": "Constantinople",
+    "agent_response": "Constantinople",
+    "is_correct": true
+  },
+  {
+    "id": "borradaile_triptych_soft_2",
+    "artifact_title": "Borradaile Triptych",
+    "question_type": "soft",
+    "source_field": "summary/categories",
+    "question": "During which century was the Borradaile Triptych created?",
+    "correct_answer": "10th century",
+    "agent_response": "11th century",
+    "is_correct": false
+  },
+  {
+    "id": "borradaile_triptych_soft_3",
+    "artifact_title": "Borradaile Triptych",
+    "question_type": "soft",
+    "source_field": "summary/categories",
+    "question": "Who bequeathed the Borradaile Triptych to the British Museum?",
+    "correct_answer": "Charles Borradaile",
+    "agent_response": "Charles Borradaile",
+    "is_correct": true
+  },
+  {
+    "id": "borradaile_triptych_soft_4",
+    "artifact_title": "Borradaile Triptych",
+    "question_type": "soft",
+    "source_field": "summary/categories",
+    "question": "Which of the following is NOT part of the 'Romanos Group' of ivories?",
+    "correct_answer": "Wernher Diptych",
+    "agent_response": "Wernher Diptych",
+    "is_correct": true
+  },
+  {
+    "id": "borradaile_triptych_soft_5",
+    "artifact_title": "Borradaile Triptych",
+    "question_type": "soft",
+    "source_field": "summary/categories",
+    "question": "What material is the Borradaile Triptych made of?",
+    "correct_answer": "Ivory",
+    "agent_response": "Ivory",
+    "is_correct": true
+  },
+  {
+    "id": "briggs_enigma_hard_1",
+    "artifact_title": "Briggs Enigma",
+    "question_type": "hard",
+    "source_field": "current_location",
+    "question": "Where is the Briggs Enigma currently located?",
+    "correct_answer": "British Museum , London",
+    "agent_response": "British Museum, London",
+    "is_correct": false
+  }
+]

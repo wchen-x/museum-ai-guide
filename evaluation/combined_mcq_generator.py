@@ -17,7 +17,7 @@ def build_combined_question_objects(artifact: Dict[str, Any]) -> List[Dict[str, 
         title = artifact.get("title", "UNKNOWN_ARTIFACT")
         print(f"Soft question generation failed for {title}: {e}")
         soft_questions = []
-
+    print(f"Generated {len(hard_questions)} hard and {len(soft_questions)} soft questions for artifact: {artifact.get('title', 'UNKNOWN_ARTIFACT')}")
     return hard_questions + soft_questions
 
 
@@ -40,7 +40,10 @@ def main() -> None:
         if len(questions) >= 4:
             full_testing_set.extend(questions)
         else:
-            skipped.append(title)
+            skipped.append({
+                "title": title,
+                "question_count": len(questions)
+            })
 
     save_json(full_testing_set, OUTPUT_FILE)
     print(f"Saved {len(full_testing_set)} total questions to {OUTPUT_FILE}")
@@ -48,8 +51,8 @@ def main() -> None:
 
     if skipped:
         print("Examples of skipped artifacts:")
-        for title in skipped[:20]:
-            print(f"- {title}")
+        for item in skipped[:20]:
+            print(f"- {item['title']} ({item['question_count']} questions)")
 
 
 if __name__ == "__main__":

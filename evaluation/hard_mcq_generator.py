@@ -117,13 +117,13 @@ def build_hard_question_objects(artifact: Dict[str, Any]) -> List[Dict[str, Any]
 
         questions.append({
             "id": f"{artifact_slug}_hard_{q_num}",
-            "artifact_name": title,
+            "artifact_title": title,
             "question_type": "hard",
             "source_field": item["source_field"],
             "question": item["question"],
             "correct_answer": item["correct_answer"],
             "distractors": distractors,
-            "all_options": all_options,
+            "options": all_options,
             "expected_keywords": generate_expected_keywords(item["correct_answer"]),
         })
         q_num += 1
