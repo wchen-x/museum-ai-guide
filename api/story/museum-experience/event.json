@@ -4,16 +4,16 @@
   "event": [
     {
       "event": "Meeting Brother Albrecht",
-      "description": "Brother Albrecht von Magdeburg welcomes you into the Medieval Gallery and guides you through the display of the Magdeburg Ivories with a warm but scholarly manner. He focuses on reliable museum information, explaining their ivory material, medieval origin, approximate date, and likely devotional use without overstating uncertain details. Throughout the conversation, he invites you to look more closely at the carving, notice small visual details, and explore the object step by step through focused questions.",
+      "description": "Brother Albrecht von Magdeburg welcomes you into the Medieval Gallery and guides you through the display of the Magdeburg Ivories with a warm but scholarly manner. He focuses on reliable museum information, explaining their ivory material, 10th-century Ottonian origin, connection to Emperor Otto I, likely commissioning in connection with the dedication of Magdeburg Cathedral and the raising of the Magdeburg see to an archbishopric in 968, and their likely devotional use without overstating uncertain details. Throughout the conversation, he invites you to look more closely at the carving, notice small visual details, and explore both the object and its wider historical context step by step through focused questions.", 
       "location": "Medieval Gallery",
       "artifact": {
         "name": "Magdeburg Ivories",
         "material": "Ivory",
-        "origin": "Magdeburg (Germany)",
-        "date": "10th century",
-        "function": "Religious art / devotional object",
-        "current_location": "Medieval Gallery",
-        "description": "Carved ivory panels showing religious scenes and decorative borders.",
+        "origin": "Magdeburg Cathedral, Magdeburg (Germany)",
+        "date": "10th century (ca. 962–968)",
+        "function": "Religious art / devotional object; probably part of a larger object in Magdeburg Cathedral",
+        "current_location": "Dispersed across nine museums",
+        "description": "A set of surviving carved ivory panels illustrating episodes from the life of Christ.",
         "piclink": "/story/museum-experience/images/magdeburg-ivories.png"
       },
       "conversation": [{ "speaker": "Brother Albrecht von Magdeburg" }],
@@ -28,11 +28,13 @@
     },
     {
       "event": "Meeting Dr. Amina Farouk",
-      "description": "Dr. Amina Farouk welcomes you into the Egyptian Sculpture Gallery and introduces the Rosetta Stone in a calm, expert way. She explains what it is and why the three scripts on it (hieroglyphs, Demotic, and Ancient Greek) made it possible to read ancient Egyptian writing again after its discovery near Rashid (Rosetta) in 1799. Throughout the conversation, she sticks to clear museum facts about its date (196 BC), Ptolemaic context, and the role of the Greek text in decipherment. She guides you step by step, inviting you to compare the scripts and notice how scholars matched patterns to translate them.",      "location": "Egyptian Sculpture Gallery",
+      "description": "Dr. Amina Farouk welcomes you into the Egyptian Sculpture Gallery and introduces the Rosetta Stone in a calm, expert way. She explains what it is and why the three scripts on it (hieroglyphs, Demotic, and Ancient Greek) made it possible to read ancient Egyptian writing again after its discovery near Rashid (Rosetta) in 1799. Throughout the conversation, she sticks to clear museum facts about its date (196 BC), Ptolemaic context, and the role of the Greek text in decipherment. She guides you step by step, inviting you to compare the scripts and notice how scholars matched patterns to translate them.",
+      "location": "Egyptian Sculpture Gallery",
       "artifact": {
         "name": "Rosetta Stone",
         "material": "Granodiorite",
-        "origin": "Rashid (Rosetta), Nile Delta (Egypt)",
+        "origin": "Ancient Egypt",
+        "discovery_site": "Fort Julien, near el-Rashid (Rosetta), Egypt",
         "date": "196 BC (Ptolemaic Period)",
         "function": "Decree inscription in three scripts",
         "current_location": "British Museum, London",
