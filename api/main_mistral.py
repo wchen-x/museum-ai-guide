@@ -233,12 +233,18 @@ def respond():
             f"- Date/Period: {artifact.get('date','unknown')}\n"
             f"- Origin: {artifact.get('origin','unknown')}\n"
             f"- Material: {artifact.get('material','unknown')}\n"
+            f"- Function: {artifact.get('function','unknown')}\n"
+            f"- Current location: {artifact.get('current_location','unknown')}\n"
+            f"- Description: {artifact.get('description','unknown')}\n"
+            f"- Panel count: {artifact.get('panel_count','unknown')}\n"
+            f"- Commission context: {artifact.get('commission_context','unknown')}\n"
         )
 
         event_anchor = (
             "Current context:\n"
             f"- Event: {event.get('event','')}\n"
             f"- Location: {event.get('location','')}\n"
+            f"- Description: {event.get('description','')}\n"
         )
 
     prompt = reminder
