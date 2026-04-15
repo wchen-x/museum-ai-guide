@@ -9,10 +9,12 @@
         "material": "Ivory",
         "origin": "Magdeburg Cathedral, Magdeburg (Germany)",
         "date": "10th century (ca. 962–968)",
+        "panel_count": "16 surviving panels",
         "function": "Religious art / devotional object; probably part of a larger object in Magdeburg Cathedral",
         "current_location": "Dispersed across nine museums",
         "description": "A set of surviving carved ivory panels illustrating episodes from the life of Christ.",
-        "piclink": "/story/museum-experience/images/magdeburg-ivories.png"
+        "piclink": "/story/museum-experience/images/magdeburg-ivories.png",
+        "reference_url": "https://en.wikipedia.org/wiki/Magdeburg_Ivories"
       },
       "conversation": [{ "speaker": "Brother Albrecht von Magdeburg" }],
       "character": ["Brother Albrecht von Magdeburg"],
@@ -42,7 +44,8 @@
         "function": "Decree inscription in three scripts",
         "current_location": "British Museum, London",
         "description": "Fragment of a granodiorite stele inscribed with a decree in hieroglyphs, Demotic, and Ancient Greek, central to the decipherment of Egyptian writing.",
-        "piclink": "/story/museum-experience/images/rosetta-stone.png"
+        "piclink": "/story/museum-experience/images/rosetta-stone.png",
+        "reference_url": "https://en.wikipedia.org/wiki/Rosetta_Stone"
       },
       "conversation": [{ "speaker": "Dr. Amina Farouk" }],
       "character": ["Dr. Amina Farouk"],
