@@ -1,5 +1,5 @@
 import React, { useState, useEffect,useRef } from 'react'
-import { CaretUpOutlined, CaretDownOutlined,SendOutlined,CloseOutlined,SoundTwoTone } from '@ant-design/icons'
+import { SendOutlined,CloseOutlined,SoundTwoTone } from '@ant-design/icons'
 import axios from 'axios'
 //import testsound from '../audio/4_0_0.wav'
 //import Charlie from '../pictures/agent/Charlie-Bucket.png'
@@ -58,14 +58,14 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
     setCurrentdia(dialist[0])
     setDianum(dialist.length)
 
-    // musuem: jump straight into chat with selected agent
+    // always enter chat mode; pick selected or default agent
     if (agentname) {
       setStartchat(1)
       setChatcha(agentname)
     }
     else {
-      setStartchat(0)
-      setChatcha('')
+      setStartchat(1)
+      setChatcha(defaultAgent)
     }
 
     setConversationId(null)
@@ -81,7 +81,7 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
       index: index
     }))
     setChatHistory(initialHistory)
-  }, [dialist, agentname])
+  }, [dialist, agentname, defaultAgent])
 
   useEffect(() => {
     setCurrentdia(dialist[currentdiaindex])
@@ -297,48 +297,6 @@ export default function Dialogue({ currenteventindex, dialist, maincharacter, vo
 
   //console.log(chatcha)
   //console.log(freeresponse)
-
-  const chatstart = () =>{
-    setStartchat(1)
-    if (!agentname) {
-      if (!defaultAgent) {
-        message.warning("No character available to chat with.")
-        return
-      }
-      setChatcha(defaultAgent)
-    }
-  }
-
-  const handleNextDia = () => {
-    const atLastSlide = currentdiaindex >= dianum - 1
-    if (atLastSlide) {
-      message.info("Let's chat")
-      setStartchat(1)
-      if (!agentname) {
-        if (!defaultAgent) {
-          message.warning("No character available to chat with.")
-          return
-        }
-        setChatcha(defaultAgent)
-      }
-      return
-    } 
-    setCurrentdia(dialist[currentdiaindex + 1])
-    setCurrentdiaindex(currentdiaindex + 1)
-    if (!agentname) setChatcha('')
-    setStartchat(0)
-  }
-
-  const previousDia = () => {
-    if (currentdiaindex === 0) {
-      message.info('Now is the first.')
-    } else {
-      setCurrentdia(dialist[currentdiaindex - 1])
-      setCurrentdiaindex(currentdiaindex - 1)
-      setStartchat(0)
-      if (!agentname) setChatcha('')
-    }
-  }
 
   // 渲染聊天历史记录
   const renderChatHistory = () => {
@@ -702,7 +660,7 @@ const handleChange = (e) => {
           </Col>
           <Col span={18}>
             <Row>
-              <Col span={18} className="Dialogue-content-holder">
+              <Col span={24} className="Dialogue-content-holder">
                 <div className="Dialogue-chat-wrap">
                   {chatOverlay}
                   <div 
@@ -718,42 +676,6 @@ const handleChange = (e) => {
                 </div>
                 {freechat()}
                 </div>
-              </Col>
-              <Col span={6}>
-                <Row className="Dialogue-avatar-holder">
-                  {matchavatar(maincharacter, currentdia?.speaker,maincharacter)}
-                </Row>
-                <Space
-                  direction="horizontal"
-                  style={{
-                    width: '100%',
-                    justifyContent: 'center',
-                    marginTop: 10,
-                    textAlign:'center',
-                  }}>
-                  <Text className="Dialogue-speaker-name" allowClear={{ clearIcon: <CloseOutlined />   }}>{maincharacter}</Text>
-                </Space>
-                <Row>
-                  <Button
-                    type="primary"
-                    shape="round"
-                    className="Dialogue-button Dialogue-nav-btn"
-                    onClick={previousDia}>
-                    <CaretUpOutlined style={{ fontSize: '15px' }} />
-                  </Button>
-                </Row>
-                <Row className="Dialogue-label">
-                  {currentdiaindex + 1} / {dianum}
-                </Row>
-                <Row>
-                  <Button
-                    type="primary"
-                    shape="round"
-                    className="Dialogue-button Dialogue-nav-btn"
-                    onClick={handleNextDia}>
-                    <CaretDownOutlined style={{ fontSize: '15px' }} />
-                  </Button>
-                </Row>
               </Col>
             </Row>
           </Col>
@@ -789,7 +711,7 @@ const handleChange = (e) => {
           </Col>
           <Col span={18}>
             <Row>
-              <Col span={18} className="Dialogue-content-holder">
+              <Col span={24} className="Dialogue-content-holder">
                 <div className="Dialogue-chat-wrap">
                   {chatOverlay}
                 <div 
@@ -806,30 +728,6 @@ const handleChange = (e) => {
                 </div>
                 {freechat()}
                 </div>
-              </Col>
-              <Col span={6}>
-                <Row className="Dialogue-avatar-holder">
-                  {matchavatar(maincharacter, 'nobody',maincharacter)}
-                </Row>
-                <Space
-                  direction="horizontal"
-                  style={{
-                    width: '100%',
-                    justifyContent: 'center',
-                    marginTop: 10,
-                    textAlign:'center',
-                  }}>
-                  <Text className="Dialogue-speaker-name">{maincharacter}</Text>
-                </Space>
-                <Row>
-                  <Button
-                    type="primary"
-                    shape="round"
-                    className="Dialogue-button Dialogue-nav-btn"
-                    onClick={chatstart}>
-                    Chat
-                  </Button>
-                </Row>
               </Col>
             </Row>
           </Col>
