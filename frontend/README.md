@@ -1,13 +1,48 @@
 # Museum Character Agent — Frontend
 
-An interactive educational museum guide. AI characters are generated from artifact data and hold conversations with visitors.
+An interactive educational museum guide built with React.
+
+This frontend was developed for the final-year project **AI-Generated Interactive Agents for Museum Experiences**. It allows visitors to browse museum artifacts, meet an associated AI guide character, and hold multi-turn conversations grounded in artifact-specific data.
+
+Although the wider application still contains other story modes, the main feature developed for this project is the **`museum-experience`** mode.
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+
+## Main Project Functionality
+
+The museum mode adds:
+
+- collection-based artifact browsing
+- museum-specific event pages
+- artifact and guide visual presentation
+- multi-turn AI conversation about a selected artifact
+- quick-question prompts
+- browser-based voice playback
 
 ## Prerequisites
 
 - Node.js 16+
-- The LLM backend must be running
+- npm
+- the backend API must be running
+
+## Quick Start
+
+In the project directory, first install dependencies:
+
+```bash
+npm install
+```
+
+Then start the frontend:
+
+```bash
+npm start
+```
+
+Runs the app in development mode.
+Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+
+The backend must also be running separately before conversations will work correctly.
 
 ## Available Scripts
 
@@ -15,26 +50,44 @@ In the project directory, you can run:
 
 ### `npm start`
 
-Runs the app in the development mode.\
+```bash
+npm start
+```
+Runs the app in the development mode.
 Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
 
-The page will reload when you make changes.\
+The page will reload when you make changes.
 You may also see any lint errors in the console.
 
 ### `npm test`
-
-Launches the test runner in the interactive watch mode.\
+```bash
+npm test
+```
+Launches the test runner in the interactive watch mode.
 See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
 
 ### `npm run build`
-
-Builds the app for production to the `build` folder.\
+```bash
+npm run build
+```
+Builds the app for production to the `build` folder.
 It correctly bundles React in production mode and optimizes the build for the best performance.
 
-The build is minified and the filenames include the hashes.\
+The build is minified and the filenames include the hashes.
 Your app is ready to be deployed!
 
 See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+
+## Backend Dependency
+This frontend expects the backend API to expose the museum conversation endpoints, including:
+```
+POST /init-conversation
+POST /response
+```
+It also expects story data to be available under:
+```
+api/story/<storyname>/
+```
 
 ## Project Structure
 
@@ -67,11 +120,53 @@ src/
 
 Stories are loaded from `api/story/<storyname>/`. The following stories are included:
 
-- `museum-experience` — British Museum artifact guide
+- `museum-experience` — Museum artifact guide
 - `alices-adventures-in-wonderland`
 - `charlie-and-chocolate-factory`
 
+The main story relevant to this project is:
+- `museum-experience`
+
+## Museum-Specific Frontend Features
+
+The museum extension mainly adds:
+
+- collection browsing through artifact cards
+- artifact-linked guide selection
+- event layout with artifact image and structured metadata
+- guide image and description display
+- quick-question prompts
+- multi-turn conversation handling
+- browser-based speech playback of guide replies
+
+## Files Most Relevant to the Museum Extension
+
+The museum feature is mainly implemented through:
+
+- `src/App.js`
+- `src/components/loadstory/`
+- `src/components/events/`
+- `src/components/dialogue/`
+- `src/components/cacf/`
+- `api/story/museum-experience/`
+
+## Notes for Marking
+
+This repository contains the frontend only.
+
+To test the main project functionality:
+
+1. run the backend first
+2. run this frontend with `npm start`
+3. open the museum mode
+4. select `museum-experience`
+5. choose an artifact and start interacting with the guide
+
+The museum mode is the project-specific feature evaluated in the report.
+
 ## Learn More
+
+This project was originally bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
 You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
 
