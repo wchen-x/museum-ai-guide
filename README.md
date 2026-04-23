@@ -6,6 +6,17 @@ This project was developed for the final-year project **AI-Generated Interactive
 
 The main project-specific feature is the **`museum-experience`** mode.
 
+## Team Contributions
+
+This was a group project. The main contributions are:
+
+- Fabiha Choudhury: overall frontend integration, project structure, README maintenance, and merge work across the project.
+- Kwan Guo: the museum experience feature work, including the collection browsing flow, artifact selection, quick questions, voice support, and related conversation screens.
+- Abdullahi Mohamed: safety tooling, input/output filters, smoke-test support, and related backend safeguards.
+- Khadija Hashim: the evaluation scripts and datasets used for soft and hard question testing.
+- Chen Wang: museum-story maintenance and multimodal interface integration for the museum experience, including artifact metadata, runtime data, prompt-context fixes, guide and artifact imagery, and browser-based voice playback.
+- BLPXSPG: initial repository setup and early project scaffolding.
+
 ## Main Project Functionality
 
 The museum mode includes:
