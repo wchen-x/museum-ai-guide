@@ -19,20 +19,35 @@ The backend handles:
 
 Before running the backend, make sure you have:
 
-- Python 3
-- pip
-- a virtual environment set up
-- all required Python dependencies installed
+- Python 3 installed
+- `pip` installed
 - a valid Mistral API key
 - a valid Mistral agent ID
 
 ## Quick Start
 
-In the project root, move into the `api` directory and activate the virtual environment:
+From the project root, move into the `api` directory:
 
 ```bash
 cd api
+```
+
+Create a virtual environment (only needed once):
+
+```bash
+python3 -m venv venv
+```
+
+Activate the virtual environment:
+
+```bash
 source venv/bin/activate
+```
+
+Install the required dependencies:
+
+```bash
+pip install -r requirements.txt
 ```
 
 Set the required environment variables:
@@ -47,6 +62,51 @@ Then start the backend:
 ```bash
 python main_mistral.py
 ```
+
+## Expected Run Output
+
+If the backend starts correctly, you should see Flask output similar to:
+
+```bash
+* Serving Flask app 'main_mistral'
+* Debug mode: on
+* Running on http://127.0.0.1:5004
+```
+
+The backend is expected to run on port `5004`.
+
+## Troubleshooting
+
+### `source: no such file or directory: venv/bin/activate`
+
+The virtual environment has not been created yet:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### `zsh: command not found: python`
+
+Use `python3` to create the environment. After activation, python will work.
+
+### `ModuleNotFoundError`
+
+Dependencies are not installed:
+
+```bash
+pip install -r requirements.txt
+```
+
+### `ImportError: cannot import name 'Mistral'`
+
+This project uses an older Mistral SDK interface:
+
+```python
+from mistralai import Mistral
+```
+
+Make sure the version in requirements.txt is installed (e.g. <2.0).
 
 ## Main Endpoints
 The frontend expects the backend to expose the following endpoints:
