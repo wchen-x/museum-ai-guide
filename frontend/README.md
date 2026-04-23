@@ -152,8 +152,6 @@ The museum feature is mainly implemented through:
 
 ## Notes for Marking
 
-This repository contains the frontend only.
-
 To test the main project functionality:
 
 1. run the backend first
