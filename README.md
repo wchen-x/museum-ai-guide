@@ -23,17 +23,25 @@ The museum mode includes:
 - `api/` — backend API for conversation initialisation, response generation, and artifact-grounded guide behaviour
 - `README.md` — main project instructions
 
+## System Overview
+
+- React frontend sends API requests to the Flask backend
+- Backend loads artifact + guide context
+- Backend constructs constrained prompt
+- Mistral agent generates response
+- Response returned and rendered in UI
+- Backend enforces artifact-specific grounding to reduce hallucination
+
 ## Prerequisites
 
 Before running the project, make sure you have:
 
-- Node.js 16+
-- npm
 - Python 3
 - pip
-- a Python virtual environment set up for the backend
-- the required backend dependencies installed
-- the required Mistral API credentials configured
+- Node.js
+- npm
+- Mistral API key
+- Mistral agent ID
 
 ## Quick Start
 
@@ -43,7 +51,9 @@ Open a terminal in the project root and run:
 
 ```bash
 cd api
+python3 -m venv venv
 source venv/bin/activate
+pip install -r requirements.txt
 export MISTRAL_API_KEY="your_api_key_here"
 export MISTRAL_AGENT_ID="your_agent_id_here"
 python main_mistral.py
@@ -59,8 +69,7 @@ npm install
 npm start
 ```
 
-The frontend runs at:
-`http://localhost:3000`
+The frontend runs at `http://localhost:3000`
 
 ## Running the Main Museum Flow
 
@@ -94,6 +103,23 @@ To test the main project functionality:
 The museum mode is the project-specific feature evaluated in the report.
 
 ## Troubleshooting
+
+### `react-scripts: command not found`
+
+Frontend dependencies are not installed:
+
+```bash
+cd frontend
+npm install
+```
+
+### `ImportError: cannot import name 'Mistral'`
+
+The backend requires a compatible Mistral SDK version:
+
+```python
+from mistralai import Mistral
+```
 
 If the page loads but the guide does not respond:
 
