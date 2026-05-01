@@ -1,5 +1,6 @@
 import json
 from typing import List, Dict
+import time
 from api.config.llm_client import call_llm  # your existing function
 
 INPUT_FILE = "data/full_testing_set.json"
@@ -38,6 +39,16 @@ Do not return anything except one option.
 Question: {question}
 Options: {formatted_options}
 """
+    for attempt in range(3):
+        try:
+            time.sleep(2)
+            return call_llm(prompt).strip()
+        except Exception as e:
+            if "429" in str(e) and attempt < 2:
+                print(f"  Rate limited — waiting 10s...")
+                time.sleep(10)
+            else:
+                raise
     return call_llm(prompt).strip()
 
 
