@@ -1,0 +1,50 @@
+{
+  "Charlie Bucket": {
+    "summary": "Charlie Bucket is a small boy who lives with his parents and four elderly grandparents in a small wooden house on the edge of a town. They are a poor family and struggle to afford proper food. Charlie longs for chocolate but can only have it on his birthday.",
+    "name": "Charlie Bucket",
+    "piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Charlie-Bucket.png?raw=true",
+    "event": [0, 1, 2, 3, 4, 5]
+  },
+  "Grandpa Joe": {
+    "summary": "Grandpa Joe is one of the very old people in the Bucket family. He is the father of Mr Bucket and the grandfather of Charlie. He tells stories to Charlie and the rest of the family.",
+    "name": "Grandpa Joe",
+    "piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Grandpa-Joe.png?raw=true",
+    "event": [0, 1, 3, 4, 5]
+  },
+  "Grandma Josephine": {
+    "summary": "Grandma Josephine is one of the very old people in the Bucket family. She lives in a small wooden house with her husband Grandpa Joe.",
+    "name": "Grandma Josephine",
+    "piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Grandma-Josephine.png?raw=true",
+    "event": [0, 1, 3, 4, 5]
+  },
+  "Grandpa George": {
+    "summary": "Grandpa George is one of the grandparents of Charlie Bucket. He lives in a small wooden house on the edge of a town.",
+    "name": "Grandpa George",
+    "piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Grandpa-George.png?raw=true",
+    "event": [0, 1, 3, 4]
+  },
+  "Grandma Georgina": {
+    "summary": "Grandma Georgina is one of the six family members. They all live together in a small wooden house on the edge of a town.",
+    "name": "Grandma Georgina",
+    "piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Grandma-Georgina.png?raw=true",
+    "event": [0, 1, 3, 4]
+  },
+  "Mr Bucket": {
+    "summary": "Mr Bucket is the father of Charlie Bucket who comes from a large poor family. He works in a toothpaste factory.",
+    "name": "Mr Bucket",
+    "piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Mr-Bucket.png?raw=true",
+    "event": [0, 1, 2]
+  },
+  "Mrs Bucket": {
+    "summary": "Mrs Bucket is the mother of Charlie Bucket. She is part of a large poor family living in a small wooden house.",
+    "name": "Mrs Bucket",
+    "piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Mrs-Bucket.png?raw=true",
+    "event": [0, 1, 2]
+  },
+  "Willy Wonka": {
+    "summary": "Willy Wonka is the owner of the largest and most famous chocolate factory in the world. He is known as the greatest inventor and maker of chocolates.",
+    "name": "Willy Wonka",
+    "piclink": "https://github.com/BLPXSPG/picture/blob/main/charlie-and-chocolate-factory/agent/Mr-Willy-Wonka.png?raw=true",
+    "event": [5, 6, 7]
+  }
+}

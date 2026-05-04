@@ -1,0 +1,19 @@
+{
+  "files": {
+    "main.css": "/static/css/main.d6b65290.css",
+    "main.js": "/static/js/main.66c6455c.js",
+    "static/media/night-in-kyoto-avbe-main-version-21302-01-57.mp3": "/static/media/night-in-kyoto-avbe-main-version-21302-01-57.5871bf3031cb9197c5c9.mp3",
+    "static/media/0.png": "/static/media/0.e14d432f2a91344cc93c.png",
+    "static/media/limitation.png": "/static/media/limitation.41805376b705a99ba46f.png",
+    "static/media/click.jpg": "/static/media/click.76431cc037af2d3deb60.jpg",
+    "static/media/target.jpg": "/static/media/target.2d6ac6cb4813268ebce4.jpg",
+    "static/media/upload.jpg": "/static/media/upload.6389867a540922fabdaf.jpg",
+    "index.html": "/index.html",
+    "main.d6b65290.css.map": "/static/css/main.d6b65290.css.map",
+    "main.66c6455c.js.map": "/static/js/main.66c6455c.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.d6b65290.css",
+    "static/js/main.66c6455c.js"
+  ]
+}
