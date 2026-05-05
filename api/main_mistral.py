@@ -2,7 +2,7 @@ import os, json
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from pathlib import Path
-from mistralai import Mistral
+from mistralai.client import Mistral
 import time
 import re
 
