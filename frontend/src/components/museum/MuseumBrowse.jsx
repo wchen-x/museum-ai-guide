@@ -5,8 +5,9 @@ import { ArrowRightOutlined, HomeOutlined, ReloadOutlined } from '@ant-design/ic
 
 const { Title, Paragraph, Text } = Typography
 
-export default function MuseumBrowse () {
-  const { storyname } = useParams()
+export default function MuseumBrowse ({ storyname: storynameProp }) {
+  const { storyname: routeStoryname } = useParams()
+  const storyname = storynameProp || routeStoryname || 'museum-experience'
   const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -89,8 +90,8 @@ export default function MuseumBrowse () {
       <div className="museum-browse-inner">
         <Space direction="vertical" size="large" style={{ width: '100%' }}>
           <div className="museum-browse-header">
-            <Link to="/" className="museum-browse-home">
-              <HomeOutlined aria-hidden /> Home
+            <Link to="/legacy-home" className="museum-browse-home">
+              <HomeOutlined aria-hidden /> Legacy home
             </Link>
             <Title level={2} className="museum-browse-title">
               {collections?.title || 'Collection'}
@@ -100,6 +101,14 @@ export default function MuseumBrowse () {
             </Paragraph>
           </div>
 
+          {items.length === 0 && (
+            <Alert
+              type="info"
+              showIcon
+              message="No artifacts available"
+              description="artifacts will appear here once they have been added."
+            />
+          )}
           <Row gutter={[20, 20]}>
             {items.map((item) => (
               <Col xs={24} sm={12} lg={12} key={item.id}>
@@ -110,7 +119,7 @@ export default function MuseumBrowse () {
                     <div className="museum-browse-card-cover">
                       <img
                         src={item.thumbnail}
-                        alt=""
+                        alt={item.title}
                         className="museum-browse-card-img"
                       />
                     </div>

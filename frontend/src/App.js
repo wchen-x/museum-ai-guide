@@ -19,34 +19,69 @@ function App () {
   const {
     token: { colorBgContainer },
   } = theme.useToken()
+
   return (
     <Router>
-      <Layout style={{ height: "100vh", overflow: "hidden"}}>
+      <Layout style={{ height: '100vh', overflow: 'hidden' }}>
         <NavBar />
-        <Content className="page-content"
+
+        <Content
+          className="page-content"
           style={{
-            overflowY: "auto",
+            overflowY: 'auto',
             paddingTop: 56,
             background: colorBgContainer,
-          }}>
-          <div>
-            <Routes>
-              <Route exact path="/" element={<Homepage />} />
-              <Route exact path="/user-input" element={<UserInput />} />
-              <Route exact path="/about" element={<About />} />
-              <Route exact path="/contact" element={<Contactus />} />
-              <Route exact path="/story/:storyname/browse" element={<MuseumBrowse />} />
-              <Route exact path="/story/:storyname" element={<Cacf />} />
-              <Route exact path="/story/:storyname/load" element={<LoadStory />} />
-              <Route exact path="/story/:storyname/init" element={<InitStory />} />
-              <Route exact path="/story/:storyname/events" element={<Events />} />
+          }}
+        >
+          <Routes>
+            {/* New standalone museum flow */}
+            <Route
+              path="/"
+              element={
+                <MuseumBrowse storyname="museum-experience" />
+              }
+            />
 
-            </Routes>
-          </div>
+            <Route
+              path="/artifacts"
+              element={
+                <MuseumBrowse storyname="museum-experience" />
+              }
+            />
+
+            {/* Original homepage */}
+            <Route path="/legacy-home" element={<Homepage />} />
+
+            <Route path="/user-input" element={<UserInput />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contactus />} />
+
+            {/* Existing legacy story routes */}
+            <Route
+              path="/story/:storyname/browse"
+              element={<MuseumBrowse />}
+            />
+
+            <Route path="/story/:storyname" element={<Cacf />} />
+
+            <Route
+              path="/story/:storyname/load"
+              element={<LoadStory />}
+            />
+
+            <Route
+              path="/story/:storyname/init"
+              element={<InitStory />}
+            />
+
+            <Route
+              path="/story/:storyname/events"
+              element={<Events />}
+            />
+          </Routes>
         </Content>
       </Layout>
     </Router>
-
   )
 }
 
