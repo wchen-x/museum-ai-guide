@@ -11,50 +11,36 @@ export default function MuseumBrowse ({ storyname: storynameProp }) {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [meta, setMeta] = useState(null)
   const [collections, setCollections] = useState(null)
 
   useEffect(() => {
-    if (!storyname) return
     setLoading(true)
     setError(null)
-    Promise.all([
-      fetch(`/story/${storyname}/collections.json`).then((r) => {
-        if (!r.ok) throw new Error('Failed to load collection list')
-        return r.json()
-      }),
-      fetch(`/story/${storyname}/agent.json`).then((r) => {
-        if (!r.ok) throw new Error('Failed to load guides')
-        return r.json()
-      }),
-    ])
-      .then(([col, agents]) => {
-        setCollections(col)
-        setMeta(agents)
-        setLoading(false)
+
+    fetch(`/story/${storyname}/collections.json`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Failed to load collection list')
+        }
+
+        return response.json()
       })
-      .catch((err) => {
-        console.error(err)
-        setError('We could not load the collection. Check your connection and try again.')
+      .then((collectionData) => {
+        setCollections(collectionData)
+      })
+      .catch((loadError) => {
+        console.error(loadError)
+        setError(
+          'We could not load the collection. Check your connection and try again.'
+        )
+      })
+      .finally(() => {
         setLoading(false)
       })
   }, [storyname])
 
   const selectItem = (item) => {
-    if (!meta) return
-    navigate(`/story/${storyname}/init`, {
-      state: {
-        elist: [item.eventIndex],
-        maincharacter: 'Visitor',
-        avatardict: meta,
-        agentname: item.agentName,
-        museumItem: {
-          title: item.title,
-          subtitle: item.subtitle,
-          wikipediaUrl: item.wikipediaUrl,
-        },
-      },
-    })
+    navigate(`/artifacts/${item.id}`)
   }
 
   if (loading) {

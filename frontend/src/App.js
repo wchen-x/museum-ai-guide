@@ -9,6 +9,7 @@ import Contactus from './components/homepage/Contactus'
 import NavBar from './components/homepage/NavBar'
 import Events from './components/events/Events'
 import MuseumBrowse from './components/museum/MuseumBrowse'
+import ArtifactDetails from './components/museum/ArtifactDetails'
 import React from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import { Layout, theme } from 'antd'
@@ -46,6 +47,13 @@ function App () {
               path="/artifacts"
               element={
                 <MuseumBrowse storyname="museum-experience" />
+              }
+            />
+
+            <Route
+              path="/artifacts/:artifactId"
+              element={
+                <ArtifactDetails storyname="museum-experience" />
               }
             />
 
