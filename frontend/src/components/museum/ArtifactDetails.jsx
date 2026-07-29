@@ -58,7 +58,7 @@ export default function ArtifactDetails ({ storyname = 'museum-experience' }) {
   const startVisit = () => {
     if (!item || !agents) return
 
-    navigate(`/story/${storyname}/init`, {
+    navigate(`/visit/${item.id}`, {
       state: {
         elist: [item.eventIndex],
         maincharacter: 'Visitor',

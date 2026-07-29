@@ -57,6 +57,16 @@ function App () {
               }
             />
 
+            <Route
+              path="/visit/:artifactId"
+              element={<InitStory storyname="museum-experience" />}
+            />
+
+            <Route
+              path="/chat/:artifactId"
+              element={<Events storyname="museum-experience" />}
+            />
+
             {/* Original homepage */}
             <Route path="/legacy-home" element={<Homepage />} />
 

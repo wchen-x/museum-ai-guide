@@ -5,28 +5,41 @@ import { Typography, Spin } from 'antd'
 
 const { Title } = Typography
 
-export default function Events () {
-  const { state } = useLocation()
-  const navigate = useNavigate()
-  const { storyname } = useParams()
-  const [eventlist] = useState(state?.elist)
-  const [maincharacter] = useState(state?.maincharacter)
-  const [avatardict] = useState(state?.avatardict)
-  const [museumItem] = useState(state?.museumItem)
-  const [collectionMeta, setCollectionMeta] = useState(null)
-  const [currentevent, setCurrentevent] = useState({ 'conversation': [], 'description': '', 'event': '', 'location': '', 'charinfo': {}, 'character': [], 'voicelink': [] })
-  const [currentdialogue, setCurrentdialogue] = useState([])
-  const [sectionStyle, setSectionStyle] = useState({})
-  const isMuseum = storyname === 'museum-experience'
+export default function Events ({
+  storyname: storynameProp,
+}) {
+    const { state } = useLocation()
+    const navigate = useNavigate()
+    const {
+      storyname: routeStoryname,
+      artifactId,
+    } = useParams()
+
+    const storyname =
+      storynameProp ||
+      routeStoryname ||
+      'museum-experience'
+    const [eventlist] = useState(state?.elist)
+    const [maincharacter] = useState(state?.maincharacter)
+    const [avatardict] = useState(state?.avatardict)
+    const [museumItem] = useState(state?.museumItem)
+    const [collectionMeta, setCollectionMeta] = useState(null)
+    const [currentevent, setCurrentevent] = useState({ 'conversation': [], 'description': '', 'event': '', 'location': '', 'charinfo': {}, 'character': [], 'voicelink': [] })
+    const [currentdialogue, setCurrentdialogue] = useState([])
+    const [sectionStyle, setSectionStyle] = useState({})
+    const isMuseum = storyname === 'museum-experience'
 
   useEffect(() => {
     if (!state?.elist) {
-      const fallback = storyname === 'museum-experience'
-        ? `/story/${storyname}/browse`
-        : `/story/${storyname}/load`
+      const fallback = artifactId
+        ? `/artifacts/${artifactId}`
+        : storyname === 'museum-experience'
+          ? `/story/${storyname}/browse`
+          : `/story/${storyname}/load`
+
       navigate(fallback, { replace: true })
     }
-  }, [state, storyname, navigate])
+  }, [state, storyname, artifactId, navigate])
 
   useEffect(() => {
     if (eventlist && eventlist.length > 0 && storyname) {
@@ -75,7 +88,16 @@ export default function Events () {
     }
   }, [currentevent])
 
-  const mergedCharinfo = { ...(avatardict || {}), ...(currentevent.charinfo || {}) }
+  const avatarInfo =
+    avatardict && !Array.isArray(avatardict)
+      ? avatardict
+      : {}
+
+  const mergedCharinfo = {
+    ...avatarInfo,
+    ...(currentevent.charinfo || {}),
+  }
+  
   const mergedCharlist =
     (currentevent.character && currentevent.character.length > 0)
       ? currentevent.character
